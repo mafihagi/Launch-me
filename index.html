@@ -31,7 +31,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .small{font-size:16px;max-width:310px;line-height:1.35;text-shadow:0 1px 3px #0008}
 .pill{font-size:13px;background:#0006;border-radius:99px;padding:3px 12px}
-#snd{position:absolute;right:10px;top:10px;font:600 13px 'Baloo 2',sans-serif;background:#0005;color:#fff;border:0;border-radius:99px;padding:6px 12px;min-height:32px;cursor:pointer;z-index:5}
+#snd,#tlt{position:absolute;right:10px;top:10px;font:600 13px 'Baloo 2',sans-serif;background:#0005;color:#fff;border:0;border-radius:99px;padding:6px 12px;min-height:32px;cursor:pointer;z-index:5}
 #ad{background:#111d;z-index:6}
 #facePrev{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #fff}
 .vrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:100%}
@@ -45,7 +45,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 </style></head><body>
 <div id="game">
   <canvas id="c"></canvas>
-  <button id="snd" type="button">Zvuk: zap.</button>
+  <button id="snd" type="button">Zvuk: zap.</button><button id="tlt" type="button" style="top:48px">Náklon: vyp.</button>
   <div class="ov" id="menu">
     <h1>Launch me</h1>
     <p class="small">Švihni nahoru = start. <b>Ťukni</b>, když je okénko uprostřed kruhu. Nakláněním telefonu míříš (v aplikaci). 5 perfektních za sebou = <b>HYPER</b>. Červené kruhy neťukej!</p>
@@ -216,8 +216,8 @@ const endPtr=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(p&&!p.m
 cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
 addEventListener('keyup',e=>{keys[e.code]=0});
 // náklon: boční složka gravity (funguje naplocho, šikmo i skoro svisle), střed = jak telefon držíš
-let lat=null,lat0=0,latSet=false;
-addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;const B=e.beta*Math.PI/180,G=e.gamma*Math.PI/180;lat=Math.sin(G)*Math.cos(B);if(tiltX==null)tiltX=W/2;if(!latSet&&S==='flight'){lat0=lat;latSet=true}}); // náklon (v aplikaci; v náhledu bývá zablokovaný)
+let lat=null,lat0=0,latSet=false,tiltOn=load('tilt')==='1';
+addEventListener('deviceorientation',e=>{if(!tiltOn||e.beta==null||e.gamma==null)return;const B=e.beta*Math.PI/180,G=e.gamma*Math.PI/180;lat=Math.sin(G)*Math.cos(B);if(tiltX==null)tiltX=W/2;if(!latSet&&S==='flight'){lat0=lat;latSet=true}}); // náklon (v aplikaci; v náhledu bývá zablokovaný)
 cv.addEventListener('pointerup',e=>{if(S!=='aim'){endPtr(e);return}if(!pts.length)return;pts.push([e.clientY,performance.now()]);const now=performance.now();let rec=pts.filter(p=>now-p[1]<110);if(rec.length<2)rec=pts.slice(-2);
   const a=rec[0],z=rec[rec.length-1],v=(a[0]-z[0])/Math.max(14,z[1]-a[1]);pts=[];if(v>.35)launch(v);else say('Švihni rychleji!','#fff',26)});
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){e.preventDefault();audioInit();if(S==='aim')launch(3.2);else tap()}});
@@ -439,7 +439,7 @@ function drawHud(){
     for(const d of up){const yy=top+gh*(1-d/mx);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(19,yy,6,0,7);ctx.stroke()}
     ctx.fillStyle='#fff';ctx.font='700 12px "Baloo 2"';ctx.textAlign='left';ctx.fillText('dolet',8,top+gh+16);ctx.textAlign='center';if(combo>1){ctx.textAlign='right';ctx.fillStyle='#ffd23f';ctx.font='800 20px "Baloo 2"';ctx.fillText('Kombo ×'+combo,W-14,H-24)}}
   ctx.shadowBlur=0;ctx.textAlign='center';
-  if(S==='aim'){const a=.5+.5*Math.sin(t*5);ctx.globalAlpha=.5+a*.5;ctx.fillStyle='#fff';ctx.beginPath();const ay=by0-70-a*14;ctx.moveTo(W/2,ay-34);ctx.lineTo(W/2-18,ay-8);ctx.lineTo(W/2+18,ay-8);ctx.fill();ctx.fillRect(W/2-6,ay-10,12,24);ctx.globalAlpha=1;ctx.font='800 26px "Baloo 2"';ctx.shadowColor='#0007';ctx.shadowBlur=6;ctx.fillText('Švihni prstem nahoru!',W/2,H*.3);ctx.font='600 15px "Baloo 2"';ctx.fillText(tiltX!=null?'Řízení: nakláněj telefon':'Míření náklonem bude v aplikaci, tady míří raketa sama',W/2,H*.3+28);ctx.shadowBlur=0}
+  if(S==='aim'){const a=.5+.5*Math.sin(t*5);ctx.globalAlpha=.5+a*.5;ctx.fillStyle='#fff';ctx.beginPath();const ay=by0-70-a*14;ctx.moveTo(W/2,ay-34);ctx.lineTo(W/2-18,ay-8);ctx.lineTo(W/2+18,ay-8);ctx.fill();ctx.fillRect(W/2-6,ay-10,12,24);ctx.globalAlpha=1;ctx.font='800 26px "Baloo 2"';ctx.shadowColor='#0007';ctx.shadowBlur=6;ctx.fillText('Švihni prstem nahoru!',W/2,H*.3);ctx.font='600 15px "Baloo 2"';ctx.fillText(tiltX!=null?'Řízení: nakláněj telefon':'Míří sama, ty jen trefuj ťuknutím',W/2,H*.3+28);ctx.shadowBlur=0}
   if(banner){const a=cl(banner.life,0,1)*cl((2.4-banner.life)*4,0,1);ctx.globalAlpha=a;ctx.font='800 32px "Baloo 2"';ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=10;ctx.fillText(banner.s,W/2,H*.2);ctx.shadowBlur=0;ctx.globalAlpha=1}
   for(const x of texts){ctx.globalAlpha=cl(x.life*2,0,1);ctx.font=`800 ${x.size}px "Baloo 2"`;ctx.lineWidth=5;ctx.strokeStyle='#0008';ctx.strokeText(x.s,x.x,x.y);ctx.fillStyle=x.c;ctx.fillText(x.s,x.x,x.y)}ctx.globalAlpha=1;
   if(flash>0){ctx.fillStyle=`rgba(255,255,240,${flash*.7})`;ctx.fillRect(0,0,W,H)}
@@ -458,11 +458,13 @@ requestAnimationFrame(loop);
 
 /* ---------- menu, reklama, obličej ---------- */
 const showBest=()=>{$('bestM').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';$('coinM').textContent='Mince: '+coins};showBest();
-function start(){audioInit();try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}reset();S='aim';$('menu').classList.add('hide');$('over').classList.add('hide')}
+function start(){audioInit();try{if(tiltOn&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}reset();S='aim';$('menu').classList.add('hide');$('over').classList.add('hide')}
 $('play').onclick=start;$('again').onclick=start;
 $('toMenu').onclick=()=>{reset();S='menu';showBest();$('over').classList.add('hide');$('menu').classList.remove('hide')};
 $('revive').onclick=()=>{$('over').classList.add('hide');let n=premium?1:3;if(!premium)$('ad').classList.remove('hide');$('adN').textContent=n;const iv=setInterval(()=>{n--;$('adN').textContent=n;if(n<=0){clearInterval(iv);$('ad').classList.add('hide');revived=true;S='flight';b.vy=950;b.y=Math.max(b.y,gnd()+1);for(const g of rings)if(!g.st&&g.y<b.y+300)g.st=2;say('Letíme dál!','#ffd23f',34)}},1000)};
 $('snd').onclick=()=>{sound=!sound;save('snd',sound?'1':'0');$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.')};$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.');
+const tltTxt=()=>$('tlt').textContent='Náklon: '+(tiltOn?'zap.':'vyp.');tltTxt();
+$('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
 function vrow(){const real=ctx;$('vrow').innerHTML=VEH.map(([id,n,free])=>`<button type="button" class="vc${id===veh?' on':''}" data-v="${id}"><canvas width="120" height="152"></canvas>${n}${!free&&!premium?'<span class="lk">Prémium</span>':''}</button>`).join('');
   for(const el of $('vrow').querySelectorAll('.vc')){const c=el.querySelector('canvas');ctx=c.getContext('2d');const k={rocket:.5,astro:.68,balloon:.72,car:.68,tub:.64}[el.dataset.v];ctx.scale(2,2);ctx.translate(30,el.dataset.v==='rocket'?36:40);ctx.scale(k,k);drawVehicle(0,0,el.dataset.v,true);
