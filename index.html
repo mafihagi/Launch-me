@@ -178,7 +178,7 @@ let pts=[];
 function firstRingY(){ // první kruh až za ~1,5 s letu
   let y=b.y,v=b.vy,peak=y;for(let i=0;i<90&&v>0;i++){v-=decel(v,y)/60;y+=v/60;peak=y}
   return v>0?y:b.y+(peak-b.y)*.85}
-function launch(v){const vy=cl(v*1000,1700,3400);b.vy=vy;Z=zT(vy);g0=gam||0;nextRing=firstRingY();rings=[];b.up=true;b.sq=.25;S='flight';SFX.launch();dogBark=1.2;SFX.haf();
+function launch(v){const vy=cl(v*1000,1700,3400);b.vy=vy;Z=zT(vy);if(lat!=null){lat0=lat;latSet=true}else latSet=false;nextRing=firstRingY();rings=[];b.up=true;b.sq=.25;S='flight';SFX.launch();dogBark=1.2;SFX.haf();
   say('Síla '+Math.round((vy-1700)/17)+' %','#ffd23f',34);for(let i=0;i<14;i++)particle({x:b.x+rnd(-30,30),y:b.y,vx:rnd(-120,120),vy:rnd(-50,150),k:'dust',life:.8,max:.8})}
 let frameT=performance.now();
 function judge(ts){ // snímek polohy v okamžiku dotyku (mezi snímky) minus zpoždění displeje
@@ -215,7 +215,9 @@ cv.addEventListener('pointermove',e=>{if(S==='aim'){if(pts.length){pts.push([e.c
 const endPtr=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(p&&!p.moved&&performance.now()-p.t0<320&&p.j)commit(p.j)};
 cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
 addEventListener('keyup',e=>{keys[e.code]=0});
-let gam=null,g0=0;addEventListener('deviceorientation',e=>{if(e.gamma==null)return;gam=e.gamma;tiltX=W/2+cl((gam-g0)/25,-1,1)*W*.42}); // náklon vůči poloze při odpalu // náklon (v aplikaci; v náhledu bývá zablokovaný)
+// náklon: boční složka gravity (funguje naplocho, šikmo i skoro svisle), střed = jak telefon držíš
+let lat=null,lat0=0,latSet=false;
+addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;const B=e.beta*Math.PI/180,G=e.gamma*Math.PI/180;lat=Math.sin(G)*Math.cos(B);if(tiltX==null)tiltX=W/2;if(!latSet&&S==='flight'){lat0=lat;latSet=true}}); // náklon (v aplikaci; v náhledu bývá zablokovaný)
 cv.addEventListener('pointerup',e=>{if(S!=='aim'){endPtr(e);return}if(!pts.length)return;pts.push([e.clientY,performance.now()]);const now=performance.now();let rec=pts.filter(p=>now-p[1]<110);if(rec.length<2)rec=pts.slice(-2);
   const a=rec[0],z=rec[rec.length-1],v=(a[0]-z[0])/Math.max(14,z[1]-a[1]);pts=[];if(v>.35)launch(v);else say('Švihni rychleji!','#fff',26)});
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){e.preventDefault();audioInit();if(S==='aim')launch(3.2);else tap()}});
@@ -230,6 +232,8 @@ function update(dt){
     b.y+=b.vy*dt;
     if(b.vy<-170||b.y<gnd()){b.y=Math.max(b.y,gnd());gameOver()}
     // řízení náklonem telefonu; když ho prohlížeč nedovolí, míří raketa na kruh sama
+    if(lat!=null){lat0+=(lat-lat0)*Math.min(1,dt*.12); // střed se pomalu dorovná, když změníš polohu
+      let d=lat-lat0;d=Math.abs(d)<.03?0:d-Math.sign(d)*.03;tiltX=W/2+cl(d/.34,-1,1)*W*.45} // ~22° = okraj
     if(tiltX!=null)ctrlX+=(tiltX-ctrlX)*Math.min(1,dt*8);
     else{const tg=rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY()-win());ctrlX=tg?tg.x:W/2}
     ctrlX=cl(ctrlX,26,W-26);b.x+=(ctrlX-b.x)*Math.min(1,dt*(tiltX!=null?10:5));
