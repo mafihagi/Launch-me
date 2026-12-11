@@ -122,9 +122,9 @@ let premium=load('prem')==='1',veh=load('veh')||'rocket';if(!premium||!BOX[veh])
 const gnd=()=>(BOX[veh][1]+2)/.6;
 const AIM={rocket:-8,astro:-23,balloon:4,car:-14,tub:-20}; // kde je okénko vůči středu vozidla (px)
 const aimY=()=>b.y-AIM[veh]/Z;
-let S='menu',b,rings,objs,parts,texts,nextRing,nextObj,zoneI,banner,shake,flash,combo,revived,t=0,by0,face=null,best=+(load('best')||0),fireOn=false,dogBark=0,coins=+(load('coins')||0),runCoins=0,runSaved=0,recordSaid=false,ctrlX=180,tiltX=null;
+let bgS=0,S='menu',b,rings,objs,parts,texts,nextRing,nextObj,zoneI,banner,shake,flash,combo,revived,t=0,by0,face=null,best=+(load('best')||0),fireOn=false,dogBark=0,coins=+(load('coins')||0),runCoins=0,runSaved=0,recordSaid=false,ctrlX=180,tiltX=null;
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rnd(.6,2),p:rnd(.02,.08)}));
-function reset(){b={x:W/2,y:gnd(),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=0;b.rk=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=950;nextObj=900;zoneI=0;banner=null;shake=0;flash=0;combo=0;revived=false;by0=H*.74;fireOn=false}
+function reset(){b={x:W/2,y:gnd(),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=0;b.rk=0;bgS=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=950;nextObj=900;zoneI=0;banner=null;shake=0;flash=0;combo=0;revived=false;by0=H*.74;fireOn=false}
 reset();
 const sy=(y,p=1)=>by0-(y-b.y)*Z*p;
 const scrV=v=>420+Math.max(0,v)*.12; // rychlost obrazu (px/s): roste s rychlostí rakety → boost je vidět
@@ -240,7 +240,7 @@ function update(dt){
       for(const g of rings)if(!g.st&&g.y<aimY()+win()){g.st=g.k==='red'?3:1;g.q=3}
       for(let i=0;i<4;i++)particle({x:b.x+rnd(-12,12),y:b.y,vx:rnd(-50,50),vy:b.vy-rnd(400,900),k:'fire',life:.5,max:.5,s:rnd(6,12)});
       if(b.rk<=0){for(const g of rings)if(!g.st&&g.y<aimY()+H*.45/Z)g.st=3;const nx=(rings.find(g=>!g.st&&g.k!=='red')||{y:nextRing}).y;b.vy=Math.min(4500,Math.max(2200,needV((nx-aimY())*1.2)));say('Uff!','#fff',28)}}
-    b.y+=b.vy*dt;
+    b.y+=b.vy*dt;bgS+=b.vy*dt*Z*.45;
     if(b.vy<-170||b.y<gnd()){b.y=Math.max(b.y,gnd());if(b.bub>0)rescue();else gameOver()}
     // řízení náklonem telefonu; když ho prohlížeč nedovolí, míří raketa na kruh sama
     // raketa míří na kruh sama; náklon ji jen vychýlí z trasy (pustíš = vrátí se)
@@ -258,7 +258,7 @@ function update(dt){
     if(fire){b.soot=Math.min(1,b.soot+dt*.25);for(let i=0;i<3;i++){const a=rnd(-2.6,-.5);particle({x:b.x+Math.cos(a)*R,y:b.y+(-Math.sin(a))*R*1.1/Z*.6,vx:Math.cos(a)*40,vy:b.vy-rnd(300,600),k:'fire',life:.45,max:.45,s:rnd(4,10)*fire})}}
     else b.soot=Math.max(0,b.soot-dt*.05);
     addRings();addObjs();
-  }else if(S==='aim'){b.x+=(W/2-b.x)*.2;by0=H*.74;}
+  }else if(S==='aim'){b.x+=(W/2-b.x)*.2;by0=IMG.start&&IMG.start.ok?Math.max(H*.74,H-194*W/IMG.start.naturalWidth+6-gnd()*.6):H*.74;}
   if(S==='flight')by0+=(H*.62-by0)*Math.min(1,dt*2);
   if(S==='flight')Z+=(zT(b.vy)-Z)*Math.min(1,dt*2);else Z=.6;
   if(S==='flight'){const nr=rings.find(g=>!g.st&&g.k!=='red');const nd=nr?Math.abs(aimY()-nr.y)/win():9;
@@ -309,6 +309,15 @@ function gameOver(){if(S!=='flight')return;S='over';SFX.over();const h=Math.max(
   $('ovC').textContent='+'+runCoins+' mincí (celkem '+coins+')';$('ovH').textContent=h.toLocaleString('cs-CZ')+' m';$('ovB').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';
   $('revive').classList.toggle('hide',revived);$('revive').textContent=premium?'Pokračovat (bez reklamy)':'Pokračovat za reklamu';$('over').classList.remove('hide')}
 
+/* ---------- grafika (obrázky) ---------- */
+const IMG={},RK={wx:142.9/286,wy:243.4/512,wr:63.6/512,nz:474/512}; // okénko a tryska v obrázku rakety
+for(const[k,f]of[['rk','assets/raketa.png'],['start','assets/bg_start.jpg'],['mraky','assets/bg_mraky.jpg']]){const i=new Image();i.onload=()=>{i.ok=1;if(k==='rk'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2a1a10';q.fillRect(0,0,c.width,c.height);i.soot=c;try{vrow()}catch(_){}}};i.src=f;IMG[k]=i}
+function rocketSprite(x,y,pv,pw){const im=IMG.rk,h=136,w=h*im.naturalWidth/im.naturalHeight,top=y+52-h*RK.nz;
+  flame(x,y+48,(14+52*pw)*1.25,15,!pv&&b.fever>0);
+  ctx.save();ctx.translate(x,y);if(!pv){const r=Math.sin(b.roll);ctx.rotate(r*.07);ctx.scale(1-.05*Math.abs(r),1)}
+  ctx.drawImage(im,-w/2,top-y,w,h);drawFace(-w/2+RK.wx*w,top-y+RK.wy*h,RK.wr*h*1.04,true);
+  if(!pv&&b.soot>0){ctx.globalAlpha=b.soot*.45;ctx.drawImage(im.soot,-w/2,top-y,w,h);ctx.globalAlpha=1}
+  ctx.restore()}
 /* ---------- kreslení ---------- */
 function ell(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
 function cloud(x,y,s,a){ctx.globalAlpha=a;const g=ctx.createLinearGradient(0,y-40*s,0,y+30*s);g.addColorStop(0,'#fff');g.addColorStop(1,'#cfdcea');ctx.fillStyle=g;ctx.beginPath();
@@ -319,8 +328,16 @@ function drawBg(){
   if(b.y/ZS>27000&&b.y/ZS<46000){const k=(b.y/ZS-27000);const cy=H*.95+k*.02+H*1.6;ctx.globalAlpha=cl(1-k/18000,0,1);const eg=ctx.createRadialGradient(W*.3,cy-H*1.6,10,W/2,cy,H*1.7);eg.addColorStop(0,'#6fb7ff');eg.addColorStop(.6,'#1e5fb0');eg.addColorStop(1,'#0b2a5e');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(W/2,cy,H*1.7,0,7);ctx.fill();ctx.strokeStyle='#9fd4ff88';ctx.lineWidth=6;ctx.stroke();ctx.globalAlpha=1}
   if(b.y/ZS>44000){const cy=-W*.9+(b.y/ZS-44000)*.06;if(cy<H+W){const pg=ctx.createRadialGradient(W*.75,cy-W*.3,10,W*.95,cy,W*.9);pg.addColorStop(0,'#e59cff');pg.addColorStop(1,'#5b1f7a');ctx.fillStyle=pg;ctx.beginPath();ctx.arc(W*.95,cy,W*.9,0,7);ctx.fill();ctx.strokeStyle='#ffb3f566';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(W*.95,cy,W*1.3,W*.18,-.3,0,7);ctx.stroke()}}
   if(S==='flight'&&b.vy>900){const n=Math.min(28,(b.vy-900)/80|0),sp=b.vy*Z*2.2+500;ctx.strokeStyle=b.fever>0?'rgba(255,200,90,.5)':'rgba(255,255,255,.28)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<n;i++){const xx=(i*0.618%1)*W,yy=((i*173+t*sp)%(H+300))-150,L=40+b.vy/30;ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+L)}ctx.stroke()}
+  {const zy=b.y/ZS,a=IMG.mraky.ok?cl((zy-5000)/1500,0,1)*cl((14500-zy)/1500,0,1):0; // malované mraky (zrcadlené dlaždice)
+    if(a>0){const im=IMG.mraky,ih=W*im.naturalHeight/im.naturalWidth,j0=Math.floor((bgS-H*.5)/ih)-1,j1=Math.floor((bgS+H*.5)/ih)+1;ctx.globalAlpha=a;
+      for(let j=j0;j<=j1;j++){const ty=bgS-(j+1)*ih+H*.5;if(ty>H||ty+ih<0)continue;if(j&1){ctx.save();ctx.translate(0,ty+ih);ctx.scale(1,-1);ctx.drawImage(im,0,0,W,ih);ctx.restore()}else ctx.drawImage(im,0,ty,W,ih)}ctx.globalAlpha=1}}
   const gy=sy(0);
-  if(gy<H+200){
+  if(IMG.start.ok&&gy<H+640){const im=IMG.start,sc=W/im.naturalWidth,ih=im.naturalHeight*sc,top=gy-8-1150*sc;
+    ctx.drawImage(im,0,top,W,ih);ctx.fillStyle='#4f7f5c';ctx.fillRect(0,top+ih-1,W,H);
+    const[c1,c2]=sky(b.y/ZS).map(q=>q.match(/\d+/g).map(Number)),k=cl(top/H,0,1),cc=c1.map((v,i)=>Math.round(v+(c2[i]-v)*k)).join(),sc_='rgb('+cc+')',fg=ctx.createLinearGradient(0,top,0,top+170);fg.addColorStop(0,sc_);fg.addColorStop(1,sc_.replace('rgb(','rgba(').replace(')',',0)'));ctx.fillStyle=fg;ctx.fillRect(0,top-2,W,172);
+    const dx=W*.28,dyy=gy-30+(dogBark>0?-Math.abs(Math.sin(t*20))*6:0);ell(dx,dyy,18,10,'#c98d4a');ell(dx+16,dyy-10,9,8,'#c98d4a');ell(dx+21,dyy-17,4,6,'#8a5a2b');ctx.fillStyle='#222';ctx.fillRect(dx+18,dyy-12,2,2);ctx.fillStyle='#c98d4a';ctx.fillRect(dx-14,dyy+4,4,10);ctx.fillRect(dx+8,dyy+4,4,10);
+    if(dogBark>0){ctx.fillStyle='#fff';ctx.font='700 18px "Baloo 2"';ctx.fillText('HAF!',dx+20,dyy-28)}}
+  else if(gy<H+200){
     for(const[p,c,a]of[[.35,'#8fc7a6',38],[.6,'#6fb98a',48]]){const hy=sy(0,p)-30;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,H+400);for(let x=0;x<=W;x+=12)ctx.lineTo(x,hy-a-Math.sin(x/W*6+p*9)*a*.6);ctx.lineTo(W,H+400);ctx.fill()}
     for(let i=0;i<4;i++)cloud(((i*137+40)%W),sy(600+i*350,.4),.6,.8);
     const gg=ctx.createLinearGradient(0,gy,0,gy+120);gg.addColorStop(0,'#5cbf4f');gg.addColorStop(1,'#2f7d33');ctx.fillStyle=gg;ctx.fillRect(0,gy,W,H);
@@ -354,12 +371,12 @@ function ringArc(g,front){
   ctx.globalAlpha=1;
   if(front&&g.first&&!g.st){ctx.font='800 18px "Baloo 2"';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0008';const m='Ťukni, až bude okénko uprostřed!';ctx.strokeText(m,x,y-ry-18);ctx.fillStyle='#fff';ctx.fillText(m,x,y-ry-18)}
 }
-function drawFace(x,y,r){
+function drawFace(x,y,r,bare){
   ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();
   if(face)ctx.drawImage(face,x-r,y-r,r*2,r*2);
   else{ctx.fillStyle='#bfe3ff';ctx.fillRect(x-r,y-r,2*r,2*r);ell(x,y+r*.3,r*.72,r*.78,'#ffcf9e');ctx.fillStyle='#6b3f1f';ctx.beginPath();ctx.arc(x,y+r*.25,r*.76,3.4,6.0);ctx.fill();ell(x-r*.26,y+r*.28,r*.09,r*.12,'#222');ell(x+r*.26,y+r*.28,r*.09,r*.12,'#222');ctx.strokeStyle='#a0522d';ctx.lineWidth=Math.max(1,r*.1);ctx.beginPath();ctx.arc(x,y+r*.45,r*.25,.3,2.8);ctx.stroke()}
   const g=ctx.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,'#ffffff80');g.addColorStop(.35,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();
-  ctx.strokeStyle='#7d8893';ctx.lineWidth=r*.3;ctx.beginPath();ctx.arc(x,y,r+r*.1,0,7);ctx.stroke();ctx.strokeStyle='#dfe6ec';ctx.lineWidth=r*.1;ctx.beginPath();ctx.arc(x,y,r+r*.1,3.6,5.1);ctx.stroke()}
+  if(bare)return;ctx.strokeStyle='#7d8893';ctx.lineWidth=r*.3;ctx.beginPath();ctx.arc(x,y,r+r*.1,0,7);ctx.stroke();ctx.strokeStyle='#dfe6ec';ctx.lineWidth=r*.1;ctx.beginPath();ctx.arc(x,y,r+r*.1,3.6,5.1);ctx.stroke()}
 function flame(x,y,len,w,blue){if(len<2)return;const f=len*(1+Math.sin(t*40)*.08+Math.random()*.1),g=ctx.createLinearGradient(0,y,0,y+f);
   if(blue){g.addColorStop(0,'#e3f6ff');g.addColorStop(.4,'#7cc8ff');g.addColorStop(1,'#7cc8ff00')}else{g.addColorStop(0,'#fff6c8');g.addColorStop(.35,'#ffb347');g.addColorStop(1,'#ff3d0000')}
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.9,y+f*.5,x,y+f);ctx.quadraticCurveTo(x+w*.9,y+f*.5,x+w,y);ctx.fill()}
@@ -368,7 +385,8 @@ function drawVehicle(x,y,k,pv){
   const st=pv?0:cl(Math.max(0,b.vy)/7000,0,.22)+b.sq,[bw,bh]=BOX[k];
   if(!pv&&fireOn&&b.y>FIRE0&&b.y<FIRE1&&b.vy>500){const fg=ctx.createRadialGradient(x,y-bh*.5,bw*.4,x,y-bh*.2,bh*1.8);fg.addColorStop(0,'#fff3b0cc');fg.addColorStop(.4,'#ff9a3caa');fg.addColorStop(1,'#ff3d0000');ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(x,y-bh*.3,bw*2.2,bh*1.9,0,0,7);ctx.fill()}
   ctx.save();ctx.translate(x,y);ctx.scale(1-st*.4,1+st);ctx.translate(-x,-y);
-  if(k==='rocket'){
+  if(k==='rocket'&&IMG.rk&&IMG.rk.ok)rocketSprite(x,y,pv,pw);
+  else if(k==='rocket'){
     ctx.save();ctx.translate(x,y);ctx.scale(1.25,1.25);ctx.translate(-x,-y);
     flame(x,y+42,14+52*pw,12,!pv&&b.fever>0);
     const th=pv?0:b.roll; // otáčení kolem vlastní osy (2.5D)
@@ -424,7 +442,7 @@ function drawVehicle(x,y,k,pv){
 }
 function drawObj(o,front){
   const p=o.p||1,y=sy(o.y,p),x=o.x;if(y<-200||y>H+200)return;
-  if(o.k==='cloud'){if((p>1)===front)cloud(x,y,o.s,p>1?.55:.95);return}
+  if(o.k==='cloud'){if(IMG.mraky.ok)return;if((p>1)===front)cloud(x,y,o.s,p>1?.55:.95);return}
   if(front)return;
   if(o.g){if(o.got)return;ctx.save();ctx.translate(x,y);
     if(o.k==='coin'){const w=Math.abs(Math.cos(t*5+o.ph));ell(0,2,12*w+1,12,'#b8860b');ell(0,0,12*w+1,12,'#ffd23f');ell(0,0,7*w+.5,7,'#e0a800');ctx.fillStyle='#fff8';ctx.fillRect(-3*w,-8,2*w+1,5)}
