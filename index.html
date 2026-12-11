@@ -57,7 +57,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">Mince: 0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 23</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 24</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -312,8 +312,9 @@ function gameOver(){if(S!=='flight')return;S='over';SFX.over();const h=Math.max(
   $('revive').classList.toggle('hide',revived);$('revive').textContent=premium?'Pokračovat (bez reklamy)':'Pokračovat za reklamu';$('over').classList.remove('hide')}
 
 /* ---------- grafika (obrázky) ---------- */
+const RING={kr:152,krz:142,krp:152}; // poloměr středu obruče v obrázku (px z 512)
 const IMG={},RK={wx:142.9/286,wy:243.4/512,wr:63.6/512,nz:474/512}; // okénko a tryska v obrázku rakety
-for(const[k,f]of[['rk','assets/raketa.png?v=23'],['start','assets/bg_start.jpg?v=23'],['mraky','assets/bg_mraky.jpg?v=23']]){const i=new Image();i.onload=()=>{i.ok=1;if(k==='start'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='destination-out';const g=q.createLinearGradient(0,0,0,c.height*.42);g.addColorStop(0,'#000');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,c.width,c.height*.42);i.fade=c}if(k==='rk'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2a1a10';q.fillRect(0,0,c.width,c.height);i.soot=c;try{vrow()}catch(_){}}};i.src=f;IMG[k]=i}
+for(const[k,f]of[['rk','assets/raketa.png?v=23'],['start','assets/bg_start.jpg?v=23'],['mraky','assets/bg_mraky.jpg?v=23'],['kr','assets/kruh.png?v=24'],['krz','assets/kruh_zlaty.png?v=24'],['krp','assets/kruh_past.png?v=24']]){const i=new Image();i.onload=()=>{i.ok=1;if(k.startsWith('kr')){try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);const d=q.getImageData(0,0,c.width,c.height),p=d.data;for(let j=0;j<p.length;j+=4){const l=p[j]*.3+p[j+1]*.59+p[j+2]*.11;p[j]=p[j+1]=p[j+2]=l}q.putImageData(d,0,0);i.gray=c}catch(_){}}if(k==='start'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='destination-out';const g=q.createLinearGradient(0,0,0,c.height*.42);g.addColorStop(0,'#000');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,c.width,c.height*.42);i.fade=c}if(k==='rk'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2a1a10';q.fillRect(0,0,c.width,c.height);i.soot=c;try{vrow()}catch(_){}}};i.src=f;IMG[k]=i}
 function rocketSprite(x,y,pv,pw){const im=IMG.rk,h=136,w=h*im.naturalWidth/im.naturalHeight,top=y+52-h*RK.nz;
   flame(x,y+48,(14+52*pw)*1.25,15,!pv&&b.fever>0);
   ctx.save();ctx.translate(x,y);if(!pv){const r=Math.sin(b.roll);ctx.rotate(r*.07);ctx.scale(1-.05*Math.abs(r),1)}
@@ -361,7 +362,13 @@ function ringArc(g,front){
   if(a<=0)return;ctx.globalAlpha=a;
   if(!front&&!g.st){ctx.fillStyle=red?'rgba(255,60,60,.15)':`rgba(255,240,170,${.10+near*.15})`;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
   const s=front?0:Math.PI,e=front?Math.PI:2*Math.PI;
-  for(const[lw,c]of[[14,c1],[8,c2],[2.5,'#fff9']]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.ellipse(x,y,rx-(lw===2.5?3:0),ry-(lw===2.5?3:0),0,s,e);ctx.stroke()}
+  const rk=red?'krp':gold?'krz':'kr',im=IMG[rk];
+  if(im&&im.ok){ctx.shadowBlur=0;
+    if(!front&&near>0){ctx.save();ctx.globalAlpha=a*Math.min(1,near);ctx.strokeStyle='#8ff7ff';ctx.lineWidth=18;ctx.shadowColor='#5fe8ff';ctx.shadowBlur=26;ctx.beginPath();ctx.arc(x,y,rx,0,7);ctx.stroke();ctx.restore();ctx.globalAlpha=a}
+    const sz=512*rx/RING[rk];ctx.save();ctx.beginPath();if(front)ctx.rect(x-sz,y,sz*2,sz);else ctx.rect(x-sz,y-sz,sz*2,sz);ctx.clip();
+    ctx.drawImage((g.st===2||g.st===3)&&im.gray?im.gray:im,x-sz/2,y-sz/2,sz,sz);ctx.restore();
+    if(g.st===1){ctx.strokeStyle=c2;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,s,e);ctx.stroke()}}
+  else for(const[lw,c]of[[14,c1],[8,c2],[2.5,'#fff9']]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.ellipse(x,y,rx-(lw===2.5?3:0),ry-(lw===2.5?3:0),0,s,e);ctx.stroke()}
   ctx.shadowBlur=0;
   if(front&&!g.st&&red){ctx.strokeStyle='#ff5252';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-18,y-18);ctx.lineTo(x+18,y+18);ctx.moveTo(x+18,y-18);ctx.lineTo(x-18,y+18);ctx.stroke()}
   if(front&&!g.st&&gold){ctx.fillStyle='#fff7c2';for(let i=0;i<6;i++){const a2=t*2+i*1.047;ell(x+Math.cos(a2)*(rx+12),y+Math.sin(a2)*(ry+12),3,3,'#fff7c2')}}
