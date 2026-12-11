@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Launch me – prototyp hry</title>
 <meta name="claude:search" content="Launch me: hratelný prototyp mobilní arkádové hry: švihnutím prstu vystřelíte raketu vzhůru, náklonem telefonu ji řídíte a ťukáním ve správnou chvíli, když okénko prolétá středem zlatých kruhů, získáváte zrychlení; série perfektních zásahů spustí HYPER režim. Raketa s vlastní fotkou v okénku (nebo balón, auto či vana) letí přes zahradu, ptáky, mraky, hořící atmosféru, vesmír a zónu UFO až k cizí planetě. Kreslená 2.5D grafika na výšku, podobné žánru endless flyer.">
@@ -56,6 +57,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">Mince: 0</span></div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 23</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -311,7 +313,7 @@ function gameOver(){if(S!=='flight')return;S='over';SFX.over();const h=Math.max(
 
 /* ---------- grafika (obrázky) ---------- */
 const IMG={},RK={wx:142.9/286,wy:243.4/512,wr:63.6/512,nz:474/512}; // okénko a tryska v obrázku rakety
-for(const[k,f]of[['rk','assets/raketa.png'],['start','assets/bg_start.jpg'],['mraky','assets/bg_mraky.jpg']]){const i=new Image();i.onload=()=>{i.ok=1;if(k==='start'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='destination-out';const g=q.createLinearGradient(0,0,0,c.height*.42);g.addColorStop(0,'#000');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,c.width,c.height*.42);i.fade=c}if(k==='rk'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2a1a10';q.fillRect(0,0,c.width,c.height);i.soot=c;try{vrow()}catch(_){}}};i.src=f;IMG[k]=i}
+for(const[k,f]of[['rk','assets/raketa.png?v=23'],['start','assets/bg_start.jpg?v=23'],['mraky','assets/bg_mraky.jpg?v=23']]){const i=new Image();i.onload=()=>{i.ok=1;if(k==='start'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='destination-out';const g=q.createLinearGradient(0,0,0,c.height*.42);g.addColorStop(0,'#000');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,c.width,c.height*.42);i.fade=c}if(k==='rk'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2a1a10';q.fillRect(0,0,c.width,c.height);i.soot=c;try{vrow()}catch(_){}}};i.src=f;IMG[k]=i}
 function rocketSprite(x,y,pv,pw){const im=IMG.rk,h=136,w=h*im.naturalWidth/im.naturalHeight,top=y+52-h*RK.nz;
   flame(x,y+48,(14+52*pw)*1.25,15,!pv&&b.fever>0);
   ctx.save();ctx.translate(x,y);if(!pv){const r=Math.sin(b.roll);ctx.rotate(r*.07);ctx.scale(1-.05*Math.abs(r),1)}
