@@ -73,7 +73,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 47</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 48</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -93,6 +93,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <p class="small" style="margin:0">Mince sbíráš v letu: v kruzích, v řadách mincí bokem i za racka a satelit. Vylepšení platí navždy.</p>
     <div class="ulist" id="ulist"></div>
     <button class="btn" id="shopBack" type="button">Zpět</button>
+    <button class="btn alt" id="shopReset" type="button" style="font-size:14px;min-height:40px">Vrátit všechny nákupy (zkušebně)</button>
   </div>
   <div class="ov hide" id="ad">
     <h2>Tady poběží reklama</h2>
@@ -623,6 +624,7 @@ function shop(){$('shopC').innerHTML=CI+coins;$('ulist').innerHTML=UPG.map(([k,i
   for(const el of $('ulist').querySelectorAll('.ubuy'))el.onclick=()=>{const u=UPG.find(q=>q[0]===el.dataset.k),c=u[4][up[u[0]]];if(c==null||coins<c)return;coins-=c;save('coins',coins);up[u[0]]++;save('up_'+u[0],up[u[0]]);audioInit();SFX.coin();shop();showBest()}}
 function openShop(from){shopFrom=from;$(from).classList.add('hide');shop();$('shop').classList.remove('hide')}
 $('shopBtn').onclick=()=>openShop('menu');$('shopBtn2').onclick=()=>openShop('over');
+$('shopReset').onclick=()=>{let back=0;for(const u of UPG){for(let i=0;i<up[u[0]];i++)back+=u[4][i];up[u[0]]=0;save('up_'+u[0],0)}coins+=back;save('coins',coins);shop();showBest();reset();$('shopReset').textContent=back?'Vráceno '+back+' mincí':'Nic k vrácení'};
 $('shopBack').onclick=()=>{$('shop').classList.add('hide');$(shopFrom).classList.remove('hide')};
 function vrow(){const real=ctx;$('vrow').innerHTML=VEH.map(([id,n,free])=>`<button type="button" class="vc${id===veh?' on':''}" data-v="${id}"><canvas width="120" height="152"></canvas>${n}${!free&&!premium?'<span class="lk">Prémium</span>':''}</button>`).join('');
   for(const el of $('vrow').querySelectorAll('.vc')){const c=el.querySelector('canvas');ctx=c.getContext('2d');const k={rocket:.5,astro:.68,balloon:.72,car:.68,tub:.64}[el.dataset.v];ctx.scale(2,2);ctx.translate(30,el.dataset.v==='rocket'?36:40);ctx.scale(k,k);drawVehicle(0,0,el.dataset.v,true);
