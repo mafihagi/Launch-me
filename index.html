@@ -36,7 +36,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .small{font-size:16px;max-width:310px;line-height:1.35;text-shadow:0 1px 3px #0008}
 .pill{font-size:13px;background:#0006;border-radius:99px;padding:3px 12px}
-#snd,#tlt{position:absolute;right:10px;top:10px;font:600 13px 'Baloo 2',sans-serif;background:#0005;color:#fff;border:0;border-radius:99px;padding:6px 12px;min-height:32px;cursor:pointer;z-index:5}
+#snd,#tlt,#mus{position:absolute;right:10px;top:10px;font:600 13px 'Baloo 2',sans-serif;background:#0005;color:#fff;border:0;border-radius:99px;padding:6px 12px;min-height:32px;cursor:pointer;z-index:5}
 #ad{background:#111d;z-index:6}
 #facePrev{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #fff}
 .vrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:100%}
@@ -61,7 +61,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 </style></head><body>
 <div id="game">
   <canvas id="c"></canvas>
-  <button id="snd" type="button">Zvuk: zap.</button><button id="tlt" type="button" style="top:48px">Náklon: vyp.</button>
+  <button id="snd" type="button">Zvuk: zap.</button><button id="tlt" type="button" style="top:48px">Náklon: vyp.</button><button id="mus" type="button" style="top:86px">Hudba: zap.</button>
   <div class="ov" id="menu">
     <h1 style="margin:0"><img src="assets/logo.png?v=36" alt="Launch me" style="width:min(280px,74%);display:block;margin:44px auto 0;filter:drop-shadow(0 8px 14px #0005)"></h1>
     <p class="small">Švihni nahoru = start. <b>Ťukni</b>, když je okénko uprostřed kruhu. Nakláněním telefonu míříš (v aplikaci). 5 perfektních za sebou = <b>HYPER</b>. Červené kruhy neťukej!</p>
@@ -73,7 +73,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 48</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 49</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -132,25 +132,90 @@ const UPG=[ // obchod: [klíč, ikona, název, popis, ceny úrovní]
 const up={};for(const u of UPG)up[u[0]]=Math.min(u[4].length,+(load('up_'+u[0])||0));
 
 /* ---------- zvuky (syntetické zástupné) ---------- */
-let AC=null,sound=load('snd')!=='0';
-function audioInit(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
-function tone(f,d,type='sine',v=.2,f2=0,dl=0){if(!AC||!sound)return;const t0=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.05)}
-function noise(d,v=.2,f=800,dl=0){if(!AC||!sound)return;const t0=AC.currentTime+dl,n=AC.sampleRate*d,buf=AC.createBuffer(1,n,AC.sampleRate),a=buf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=buf;fl.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);s.connect(fl).connect(g).connect(AC.destination);s.start(t0)}
+let AC=null,MG=null,FXB=null,MUSB=null,REV=null,NZB=null,WND=null,sound=load('snd')!=='0',music=load('mus')!=='0',musMode='menu',musT=0,musStep=0,musTimer=0,coinStreak=0,coinT=0;
+function audioInit(){
+  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+    if(AC){const cp=AC.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.2;cp.connect(AC.destination);
+      MG=AC.createGain();MG.gain.value=sound?1:0;MG.connect(cp);
+      FXB=AC.createGain();FXB.gain.value=.85;FXB.connect(MG);
+      MUSB=AC.createGain();MUSB.gain.value=music?.3:0;MUSB.connect(MG);
+      const n=AC.sampleRate*2;NZB=AC.createBuffer(1,n,AC.sampleRate);const a=NZB.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+      const rl=AC.sampleRate*1.8,ir=AC.createBuffer(2,rl,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,3)}
+      REV=AC.createConvolver();REV.buffer=ir;const rg=AC.createGain();rg.gain.value=.5;REV.connect(rg).connect(MG);
+      // vítr / proud vzduchu během letu
+      const ws=AC.createBufferSource(),wf=AC.createBiquadFilter(),wg=AC.createGain(),rf=AC.createBiquadFilter(),rg2=AC.createGain(),rs=AC.createBufferSource();
+      ws.buffer=NZB;ws.loop=true;wf.type='bandpass';wf.Q.value=.8;wf.frequency.value=500;wg.gain.value=0;ws.connect(wf).connect(wg).connect(FXB);ws.start();
+      rs.buffer=NZB;rs.loop=true;rs.playbackRate.value=.7;rf.type='lowpass';rf.frequency.value=160;rg2.gain.value=0;rs.connect(rf).connect(rg2).connect(FXB);rs.start();
+      WND={f:wf,g:wg,rg:rg2};
+      document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})});
+      musTimer=setInterval(musSched,40)}}
+  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})
+}
+function setSound(on){sound=on;if(MG)MG.gain.setTargetAtTime(on?1:0,AC.currentTime,.05)}
+function setMusic(on){music=on;if(MUSB)MUSB.gain.setTargetAtTime(on?.3:0,AC.currentTime,.1)}
+function setMus(m){musMode=m}
+function audioTick(){if(!WND)return;const fl=S==='flight',v=fl&&b?Math.max(0,b.vy):0,t0=AC.currentTime,k=Math.min(1,v/4000);
+  WND.g.gain.setTargetAtTime(fl?.04+k*.16:0,t0,.15);WND.f.frequency.setTargetAtTime(300+k*1500,t0,.2);WND.rg.gain.setTargetAtTime(fl&&(b.rk>0||b.bt>0)?.5:0,t0,.08)}
+function voice(f,d,type,v,f2,dl,o={}){if(!AC||!sound)return;const t0=AC.currentTime+(dl||0),os=AC.createOscillator(),g=AC.createGain(),at=o.at||.006;
+  os.type=type;os.frequency.setValueAtTime(f,t0);if(f2)os.frequency.exponentialRampToValueAtTime(f2,t0+(o.gl||d));if(o.det)os.detune.value=o.det;
+  if(o.vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.vib;lg.gain.value=o.vd||f*.03;l.connect(lg).connect(os.frequency);l.start(t0);l.stop(t0+d+.1)}
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+at);g.gain.exponentialRampToValueAtTime(.0005,t0+d);
+  let nd=os.connect(g);if(o.lp){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;fl.Q.value=o.q||1;nd=nd.connect(fl)}
+  nd.connect(o.bus||FXB);if(o.rv){const s=AC.createGain();s.gain.value=o.rv;nd.connect(s).connect(REV)}os.start(t0);os.stop(t0+d+.05)}
+function tone(f,d,type='sine',v=.2,f2=0,dl=0,o){voice(f,d,type,v,f2,dl,Object.assign({rv:.15},o))}
+function nz(d,v=.2,f=800,dl=0,o={}){if(!AC||!sound)return;const t0=AC.currentTime+dl,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=NZB;s.playbackRate.value=o.pr||1;fl.type=o.ty||'lowpass';fl.Q.value=o.q||1;fl.frequency.setValueAtTime(f,t0);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+(o.at||.005));g.gain.exponentialRampToValueAtTime(.0005,t0+d);
+  s.connect(fl).connect(g).connect(o.bus||FXB);if(o.rv){const r=AC.createGain();r.gain.value=o.rv;g.connect(r).connect(REV)}s.start(t0,Math.random()*1.5);s.stop(t0+d+.05)}
+const noise=nz,mtf=m=>440*Math.pow(2,(m-69)/12),PENT=[0,2,4,7,9];
+function bell(f,d,v,dl=0){tone(f,d,'sine',v,0,dl,{rv:.35});tone(f*2.01,d*.6,'sine',v*.35,0,dl,{rv:.35});tone(f*3.02,d*.3,'triangle',v*.12,0,dl)}
 const SFX={
-  launch(){noise(.6,.3,1400);tone(180,.5,'sine',.15,700)},
-  ring(q,c=0){const f=[0,440,587,784][q]*(1+Math.min(c,10)*.06);tone(f,.18,'triangle',.2);tone(f*1.5,.25,'sine',.12,0,.07);if(q===3)tone(f*2,.35,'sine',.1,0,.14)},
-  miss(){tone(220,.22,'square',.07,130)},
-  kiki(){tone(520,.12,'sawtooth',.11,820);tone(820,.12,'sawtooth',.11,640,.13);tone(640,.12,'sawtooth',.11,920,.26);tone(920,.5,'sawtooth',.11,560,.39)},
-  haf(){tone(280,.11,'square',.09,150);tone(280,.11,'square',.09,150,.17)},
-  pip(){tone(1500,.07,'square',.07);tone(1500,.07,'square',.07,0,.11);tone(1100,.12,'square',.07,0,.22)},
-  zap(){noise(.45,.3,3500)},
-  fire(){noise(1,.18,500)},
-  ufo(){for(let i=0;i<7;i++)tone(300+i*70,.14,'sine',.09,520+i*70,i*.09)},
-  moo(){tone(190,.7,'sawtooth',.07,120)},
-  hyper(){for(let i=0;i<8;i++)tone([523,659,784,1047][i%4]*(i>3?2:1),.12,'square',.07,0,i*.06)},
-  coin(){tone(1320,.06,'square',.06);tone(1760,.1,'square',.06,0,.06)},
-  over(){tone(500,.25,'triangle',.12,250);tone(300,.4,'triangle',.12,150,.22)}
+  launch(){nz(.9,.32,300,0,{ty:'bandpass',f2:3200,q:.7,at:.04});nz(1.1,.35,140,0,{pr:.6,at:.02});tone(110,.7,'sine',.22,520,0,{gl:.6,rv:0});tone(220,.5,'triangle',.06,900,.05)},
+  ring(q,c=0){const i=Math.min(c,14),st=[0,0,2,4][q]+i,m=72+12*Math.floor(st/5)+PENT[st%5],f=mtf(m);
+    bell(f,.45,.2);if(q>=2)bell(f*1.5,.4,.1,.06);if(q===3){bell(f*2,.6,.09,.12);nz(.35,.05,6000,.05,{ty:'highpass',rv:.4})}
+    nz(.12,.08,2000,0,{ty:'bandpass',f2:5000,q:1.5})},
+  miss(){tone(190,.25,'sine',.25,85,0,{rv:0});tone(140,.18,'square',.05,70,0,{lp:600})},
+  kiki(){[[520,820],[820,640],[640,920],[920,560]].forEach((p,i)=>tone(p[0],i<3?.13:.5,'sawtooth',.09,p[1],i*.13,{lp:2600,vib:i===3?18:0,vd:40}))},
+  haf(){tone(300,.12,'square',.08,150,0,{lp:900});tone(300,.12,'square',.08,150,.17,{lp:900})},
+  pip(){tone(1500,.07,'square',.06,0,0,{lp:4000});tone(1500,.07,'square',.06,0,.11,{lp:4000});tone(1100,.14,'square',.06,0,.22,{lp:4000})},
+  zap(){nz(.08,.45,5000,0,{ty:'highpass'});nz(.25,.3,3000,.02,{ty:'bandpass',f2:600});nz(1.6,.35,400,.05,{pr:.5,f2:80,at:.05,rv:.4})},
+  fire(){for(let i=0;i<10;i++)nz(.06,.12,2500,i*.09+Math.random()*.05,{ty:'bandpass',q:2});nz(1,.15,500,0,{at:.1})},
+  ufo(){tone(400,1.1,'sine',.12,700,0,{vib:9,vd:60,rv:.4,at:.1});tone(600,1.1,'triangle',.05,1000,.05,{vib:7,vd:80,rv:.4,at:.1})},
+  moo(){tone(200,.9,'sawtooth',.1,130,0,{lp:700,q:3,vib:5,vd:6,at:.08,gl:.8})},
+  hyper(){[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,.18,'square',.05,0,i*.055,{lp:5000,rv:.25}))},
+  coin(){const n=performance.now();coinStreak=n-coinT<500?Math.min(coinStreak+1,8):0;coinT=n;const k=Math.pow(2,coinStreak/12);
+    tone(1319*k,.07,'square',.05,0,0,{lp:5000});tone(1760*k,.22,'square',.05,0,.065,{lp:5000,rv:.2});tone(3520*k,.15,'sine',.03,0,.065)},
+  bub(){tone(300,.14,'sine',.2,1100,0,{gl:.1,rv:.3});tone(500,.12,'sine',.12,1400,.1,{gl:.08,rv:.3})},
+  pop(){nz(.05,.35,3000,0,{ty:'highpass'});tone(1200,.2,'sine',.16,300,0,{gl:.15,rv:.3});bell(784,.5,.1,.12);bell(1175,.5,.08,.2)},
+  boom(){nz(.06,.4,3000,0,{ty:'highpass'});nz(1.3,.5,1200,0,{f2:90,pr:.5});tone(90,.8,'sine',.35,35,0,{rv:.2})},
+  fuel(){[0,4,7,12,16].forEach((s,i)=>bell(mtf(67+s),.4,.1,i*.07));for(let i=0;i<4;i++)tone(180+i*40,.09,'sine',.12,90+i*30,.1+i*.1,{gl:.06})},
+  rocket(){SFX.launch();tone(700,1.2,'sine',.08,2600,.1,{gl:1.1,rv:.3});for(let i=0;i<14;i++)nz(.05,.14,4000,.5+i*.06+Math.random()*.05,{ty:'bandpass',q:3,rv:.5});SFX.hyper()},
+  zone(){[60,64,67,72,76].forEach((m,i)=>bell(mtf(m+12),1.1,.07,i*.09))},
+  record(){[[72,0],[76,.12],[79,.24],[84,.36],[79,.6],[84,.72]].forEach(([m,d],i)=>tone(mtf(m),i>4?.6:.16,'square',.06,0,d,{lp:3500,rv:.3}));bell(mtf(96),1,.06,.72)},
+  buy(){SFX.coin();[0,4,7].forEach((s,i)=>bell(mtf(84+s),.5,.08,.12+i*.06))},
+  click(){tone(900,.05,'triangle',.08,600,0,{rv:0})},
+  over(){[[67,.35],[66,.35],[65,.35],[64,1.1]].forEach(([m,d],i)=>tone(mtf(m-12),d,'sawtooth',.11,0,i*.38,{lp:900,q:2,vib:i===3?6:0,vd:5,at:.03,rv:.25}))}
 };
+/* ---------- hudba (procedurální, smyčka 8 taktů, C dur) ---------- */
+const CH=[[48,52,55],[43,47,50],[45,48,52],[41,45,48],[48,52,55],[43,47,50],[45,48,52],[41,45,48]],
+ MEL=[76,79,84,0,83,84,79,0, 74,79,83,0,81,79,74,0, 72,76,81,0,79,81,76,0, 77,81,84,0,81,79,0,-1,
+      79,-1,79,81,79,76,72,0, 74,-1,74,76,74,71,67,0, 69,72,76,81,79,76,72,74, 77,0,76,0,74,0,-1,-1],
+ BASS=[1,0,0,1,0,0,1,0,1,0,0,1,0,1,0,0];
+function musNote(f,t0,d,type,v,lp,rv){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=lp;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.008);g.gain.exponentialRampToValueAtTime(.0005,t0+d);o.connect(fl).connect(g).connect(MUSB);if(rv){const s=AC.createGain();s.gain.value=rv;g.connect(s).connect(REV)}o.start(t0);o.stop(t0+d+.05)}
+function musDrum(k,t0,v){const s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();s.buffer=NZB;
+  if(k==='k'){const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(45,t0+.12);og.gain.setValueAtTime(v,t0);og.gain.exponentialRampToValueAtTime(.001,t0+.18);o.connect(og).connect(MUSB);o.start(t0);o.stop(t0+.2);return}
+  fl.type=k==='h'?'highpass':'bandpass';fl.frequency.value=k==='h'?7000:1800;const d=k==='h'?.04:.14;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);s.connect(fl).connect(g).connect(MUSB);s.start(t0,Math.random());s.stop(t0+d+.02)}
+function musSched(){if(!AC||!sound||!music||AC.state!=='running'){musT=0;return}
+  const sp=60/(musMode==='space'?100:120)/4;if(musT<AC.currentTime)musT=AC.currentTime+.05;
+  while(musT<AC.currentTime+.2){if(musMode!=='off'){const st=musStep%128,bar=st>>4,s=st&15,ch=CH[bar],m=musMode,t0=musT;
+    if(BASS[s])musNote(mtf(ch[0]-12),t0,sp*2.2,'triangle',m==='menu'?.32:.4,900);
+    if(s%2===0){const n=ch[(s>>1)%3]+12+(s>=8?12:0);musNote(mtf(n),t0,sp*1.6,m==='space'?'sine':'square',m==='space'?.06:.035,m==='space'?3000:1800,m==='space'?.5:.15)}
+    if(s%2===0){const mm=MEL[(bar*8+(s>>1))%64];if(mm>0&&m!=='menu'||mm>0&&m==='menu'&&bar%2===0){let L=1;while(MEL[(bar*8+(s>>1)+L)%64]===0&&L<4)L++;musNote(mtf(mm),t0,sp*2*L+.05,'triangle',m==='space'?.1:.14,4000,.3)}}
+    if(m==='space'&&s===0)ch.forEach(n=>musNote(mtf(n+12),t0,sp*15,'sine',.05,1200,.6));
+    if(m==='fly'){if(s%4===0)musDrum('k',t0,.55);if(s===4||s===12)musDrum('s',t0,.18);if(s%2===0)musDrum('h',t0,s%4===2?.08:.04)}
+    if(m==='space'&&s===0)musDrum('k',t0,.3)}
+    musT+=sp;musStep++}}
 
 /* ---------- stav hry ---------- */
 const VEH=[['rocket','Raketa',1],['astro','Astronaut',0],['balloon','Balón',0],['car','Auto',0],['tub','Vana',0]];
@@ -295,8 +360,8 @@ function update(dt){
     {const XL=Math.max(W*.36,110);for(const g of rings)if(g.amp&&!g.st){const a=Math.max(0,Math.min(g.amp,g.ox-XL,W-XL-g.ox));g.x=g.ox+a*Math.sin(t*g.w+g.ph)}} // kruh nikdy neujede k okraji
     for(const g of rings)if(!g.st&&aimY()>g.y+win()+b.vy*.08&&!pendOn(g)){if(g.k==='red')g.st=3;else{g.st=2;combo=0;say('Pozdě!','#ff8a80',24,g.x)}}
     if(b.fever>0&&(b.fever-=dt)<=0)say('Konec HYPER','#fff',24);
-    if(!recordSaid&&best>0&&(b.y-gnd())*M>best){recordSaid=true;say('NOVÝ REKORD!','#ffd23f',34);SFX.hyper()}
-    const zi=zoneAt(zOf(b.y));if(zi>zoneI){zoneI=zi;banner={s:ZONES[zi][1],life:2.4}}
+    if(!recordSaid&&best>0&&(b.y-gnd())*M>best){recordSaid=true;say('NOVÝ REKORD!','#ffd23f',34);SFX.record()}
+    const zi=zoneAt(zOf(b.y));if(zi>zoneI){zoneI=zi;banner={s:ZONES[zi][1],life:2.4};SFX.zone();if(zi>=5)setMus('space')}
     const fire=b.y>FIRE0&&b.y<FIRE1&&b.vy>500?cl((b.vy-500)/700,.3,1):0;
     if(fire&&!fireOn){fireOn=true;SFX.fire();say('Horkóóó!','#ffb347',32)}
     if(fire){b.soot=Math.min(1,b.soot+dt*.25);for(let i=0;i<3;i++){const a=rnd(-2.6,-.5);particle({x:b.x+Math.cos(a)*R,y:b.y+(-Math.sin(a))*R*1.1/Z*.6,vx:Math.cos(a)*40,vy:b.vy-rnd(300,600),k:'fire',life:.45,max:.45,s:rnd(4,10)*fire})}}
@@ -325,8 +390,8 @@ function updObj(o,dt){
     const dy=(o.y-b.y)*Z,dx=o.x-b.x,cr=o.pdy!=null&&o.pdy>0&&dy<=0;o.pdy=dy;
     if(S==='flight'&&!(b.rk>0)&&Math.abs(dx)<(big?66:46)&&(Math.abs(dy)<(big?55:30)||cr)){o.got=.001;
       if(o.k==='coin'){runCoins++;SFX.coin();for(let i=0;i<5;i++)particle({x:o.x,y:o.y,vx:rnd(-90,90),vy:b.vy*.9+rnd(-90,90),k:'spark',c:'#ffe066',life:.4,max:.4})}
-      else if(o.k==='rkt'){b.rk=RKT;b.bt=.7;b.sq=-.2;shake=.6;flash=.6;SFX.launch();SFX.hyper();banner={s:'RACHEJTLE! +50 000 m',life:2.4};for(let i=0;i<16;i++)particle({x:b.x+rnd(-10,10),y:b.y,vx:rnd(-60,60),vy:b.vy-rnd(300,700),k:'fire',life:.5,max:.5,s:rnd(5,10)})}
-      else{if(b.bub>=3){runCoins+=10;SFX.coin();say('Bublin máš dost: +10 mincí','#8fe3ff',26)}else{b.bub++;SFX.coin();say(b.bub>1?'Bublina ×'+b.bub+'!':'BUBLINA!','#8fe3ff',30)}for(let i=0;i<10;i++)particle({x:o.x,y:o.y,vx:rnd(-120,120),vy:b.vy*.9+rnd(-120,120),k:'spark',c:'#bff1ff',life:.5,max:.5})}}
+      else if(o.k==='rkt'){b.rk=RKT;b.bt=.7;b.sq=-.2;shake=.6;flash=.6;SFX.rocket();banner={s:'RACHEJTLE! +50 000 m',life:2.4};for(let i=0;i<16;i++)particle({x:b.x+rnd(-10,10),y:b.y,vx:rnd(-60,60),vy:b.vy-rnd(300,700),k:'fire',life:.5,max:.5,s:rnd(5,10)})}
+      else{if(b.bub>=3){runCoins+=10;SFX.coin();SFX.bub();say('Bublin máš dost: +10 mincí','#8fe3ff',26)}else{b.bub++;SFX.bub();say(b.bub>1?'Bublina ×'+b.bub+'!':'BUBLINA!','#8fe3ff',30)}for(let i=0;i<10;i++)particle({x:o.x,y:o.y,vx:rnd(-120,120),vy:b.vy*.9+rnd(-120,120),k:'spark',c:'#bff1ff',life:.5,max:.5})}}
     return}
   const dy=(o.y-b.y)*Z,dx=o.x-b.x;
   if(o.k==='gull'){o.x+=o.vx*dt;if(o.hit){o.rot+=dt*9;o.y+=o.vy*dt}
@@ -337,9 +402,9 @@ function updObj(o,dt){
   if(o.k==='jet')o.x+=o.vx*dt;
   if(o.k==='met'){o.x+=o.vx*dt;o.rot+=o.vr*dt;if(!o.hit&&S==='flight'&&!(b.rk>0)&&Math.abs(dx)<o.r+22&&Math.abs(dy)<o.r+26){o.hit=1;o.vx*=-.4;shake=.7;
       for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-220,220),vy:b.vy*rnd(.7,1),k:'spark',c:i%2?'#ffb74d':'#8d6e63',life:.6,max:.6});
-      if(b.bub>0){b.bub--;SFX.coin();say('Bublina tě ochránila!','#8fe3ff',28)}else{b.vy*=.8;SFX.miss();say('BUM! Meteorit!','#ffab40',32)}}}
+      if(b.bub>0){b.bub--;SFX.pop();say('Bublina tě ochránila!','#8fe3ff',28)}else{b.vy*=.8;SFX.boom();shake=.7;say('BUM! Meteorit!','#ffab40',32)}}}
   if(o.k==='stn'&&!o.done&&S==='flight'&&Math.abs(dy)<70&&Math.abs(dx)<120){o.done=1;const up2=rings.filter(g=>!g.st&&g.k!=='red'&&g.y>aimY()),ny=(up2[1]||up2[0]||{y:nextRing}).y;
-      b.vy=Math.min(4500,Math.max(b.vy,needV((ny-aimY())*1.2)));runCoins+=10;b.bt=.6;SFX.coin();SFX.ring(3,0);say('Natankováno! +10','#7cf2a0',32);for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-160,160),vy:b.vy*rnd(.8,1),k:'spark',c:'#7cf2a0',life:.6,max:.6})}
+      b.vy=Math.min(4500,Math.max(b.vy,needV((ny-aimY())*1.2)));runCoins+=10;b.bt=.6;SFX.fuel();say('Natankováno! +10','#7cf2a0',32);for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-160,160),vy:b.vy*rnd(.8,1),k:'spark',c:'#7cf2a0',life:.6,max:.6})}
   if((o.k==='wb'||o.k==='astro'||o.k==='alien')&&!o.said&&Math.abs(dy)<120){o.said=1;say(o.k==='wb'?'Čau, bratránku!':o.k==='astro'?'Ahoj mami!':'Hodnocení 10/10','#fff',24,o.x,by0-dy-60)}
   if(o.k==='sat'){if(!o.hit){o.x+=(b.x-o.x)*dt*.9;if(Math.abs(dx)<R+22&&Math.abs(dy)<R+14){o.hit=1;o.vx=dx>0?260:-260;SFX.pip();shake=.4;runCoins+=5;say('PÍP PÍP?! +5','#9be7ff',32);for(let i=0;i<12;i++)particle({x:o.x,y:o.y,vx:rnd(-200,200),vy:b.vy*rnd(.8,1),k:'spark',c:'#9be7ff',life:.6,max:.6})}}else{o.x+=o.vx*dt;o.rot+=dt*6;o.y+=b.vy*.6*dt}}
   if(o.k==='ufo'){
@@ -349,11 +414,11 @@ function updObj(o,dt){
   }
 }
 function rescue(){b.bub--; // ochranná bublina odpálí raketu zpátky nahoru
-  const nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY())||{y:nextRing}).y;b.vy=Math.min(4500,Math.max(1300,needV((nx-aimY())*1.15))+200);b.sq=-.2;shake=.4;SFX.ring(3,0);
+  const nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY())||{y:nextRing}).y;b.vy=Math.min(4500,Math.max(1300,needV((nx-aimY())*1.15))+200);b.sq=-.2;shake=.4;SFX.pop();
   parts.push({k:'wave',x:b.x,y:b.y,vx:0,vy:b.vy,life:.6,max:.6,rot:0,vr:0});for(let i=0;i<18;i++){const a=Math.random()*6.28;particle({x:b.x+Math.cos(a)*40,y:b.y,vx:Math.cos(a)*rnd(80,220),vy:b.vy*.8+Math.sin(a)*rnd(80,220),k:'spark',c:'#8fe3ff',life:.6,max:.6})}
   say('BUBLINA TĚ ZACHRÁNILA!','#8fe3ff',28)}
 const REV_C=50; // druhá šance za mince (jednou za let, buď reklama, nebo mince)
-function gameOver(){if(S!=='flight')return;S='over';SFX.over();const h=Math.max(0,Math.floor((b.y-gnd())*M)),nb=h>best;if(nb){best=h;save('best',best)}
+function gameOver(){if(S!=='flight')return;S='over';SFX.over();setMus('off');setTimeout(()=>{if(S!=='flight')setMus('menu')},2600);const h=Math.max(0,Math.floor((b.y-gnd())*M)),nb=h>best;if(nb){best=h;save('best',best)}
   coins+=runCoins-runSaved;runSaved=runCoins;save('coins',coins);const miss=best-h;
   $('ovT').textContent=nb?'Nový rekord!':miss<best*.1?'Tak blízko! Chybělo '+miss.toLocaleString('cs-CZ')+' m':'Do rekordu chybělo '+miss.toLocaleString('cs-CZ')+' m';
   $('ovC').innerHTML='+'+runCoins+CI+' (celkem '+coins+CI+')';$('ovH').textContent=h.toLocaleString('cs-CZ')+' m';$('ovB').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';
@@ -600,28 +665,31 @@ function draw(){
   ctx.restore();drawHud();
 }
 let last=performance.now();
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;frameT=performance.now();update(S==='flight'?dt*SPD*(b.fever>0?1.2:1):dt);draw();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;frameT=performance.now();audioTick();update(S==='flight'?dt*SPD*(b.fever>0?1.2:1):dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ---------- menu, reklama, obličej ---------- */
 const CI='<img class="ci" src="assets/mince.png?v=41" alt="mincí">';
 const showBest=()=>{$('bestM').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';$('coinM').innerHTML=CI+coins};showBest();
-function start(){audioInit();try{if(tiltOn&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}reset();S='aim';$('menu').classList.add('hide');$('over').classList.add('hide')}
+function start(){audioInit();setMus('fly');try{if(tiltOn&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}reset();S='aim';$('menu').classList.add('hide');$('over').classList.add('hide')}
 $('play').onclick=start;$('again').onclick=start;
-$('toMenu').onclick=()=>{reset();S='menu';showBest();$('over').classList.add('hide');$('menu').classList.remove('hide')};
-function doRevive(){revived=true;S='flight';b.y=Math.max(b.y,gnd()+1);for(const g of rings)if(!g.st&&g.y<b.y+300)g.st=2;
+$('toMenu').onclick=()=>{reset();S='menu';setMus('menu');showBest();$('over').classList.add('hide');$('menu').classList.remove('hide')};
+function doRevive(){revived=true;S='flight';setMus(zoneI>=5?'space':'fly');b.y=Math.max(b.y,gnd()+1);for(const g of rings)if(!g.st&&g.y<b.y+300)g.st=2;
   addRings();const up2=rings.filter(g=>!g.st&&g.k!=='red'&&g.y>aimY()),ny=(up2[1]||up2[0]||{y:nextRing}).y; // plná nádrž: dolet aspoň na dva další kruhy
   b.vy=Math.min(4500,Math.max(2600,needV((ny-aimY())*1.25)));Z=zT(b.vy);b.sq=.25;b.bt=.6;shake=.3;SFX.launch();say('Plná nádrž!','#ffd23f',34)}
 $('revive').onclick=()=>{$('over').classList.add('hide');let n=premium?1:3;if(!premium)$('ad').classList.remove('hide');$('adN').textContent=n;const iv=setInterval(()=>{n--;$('adN').textContent=n;if(n<=0){clearInterval(iv);$('ad').classList.add('hide');doRevive()}},1000)};
 $('reviveC').onclick=()=>{if(revived||coins<REV_C)return;coins-=REV_C;save('coins',coins);SFX.coin();$('over').classList.add('hide');doRevive()};
-$('snd').onclick=()=>{sound=!sound;save('snd',sound?'1':'0');$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.')};$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.');
+$('snd').onclick=()=>{audioInit();setSound(!sound);save('snd',sound?'1':'0');$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.')};$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.');
+$('mus').onclick=()=>{audioInit();setMusic(!music);save('mus',music?'1':'0');$('mus').textContent='Hudba: '+(music?'zap.':'vyp.')};$('mus').textContent='Hudba: '+(music?'zap.':'vyp.');
+document.addEventListener('pointerdown',()=>audioInit(),{capture:true});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')&&!e.target.closest('.ubuy'))SFX.click()},true);
 const tltTxt=()=>$('tlt').textContent='Náklon: '+(tiltOn?'zap.':'vyp.');tltTxt();
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
 let shopFrom='menu';
 function shop(){$('shopC').innerHTML=CI+coins;$('ulist').innerHTML=UPG.map(([k,ic,n,d,pr])=>{const L=up[k],max=L>=pr.length,c=pr[L];
   return `<div class="urow"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small><div class="pips">${pr.map((_,i)=>`<i class="${i<L?'on':''}"></i>`).join('')}</div></div><button class="ubuy" type="button" data-k="${k}" ${max||coins<c?'disabled':''}>${max?'Max':CI+c}</button></div>`}).join('');
-  for(const el of $('ulist').querySelectorAll('.ubuy'))el.onclick=()=>{const u=UPG.find(q=>q[0]===el.dataset.k),c=u[4][up[u[0]]];if(c==null||coins<c)return;coins-=c;save('coins',coins);up[u[0]]++;save('up_'+u[0],up[u[0]]);audioInit();SFX.coin();shop();showBest()}}
+  for(const el of $('ulist').querySelectorAll('.ubuy'))el.onclick=()=>{const u=UPG.find(q=>q[0]===el.dataset.k),c=u[4][up[u[0]]];if(c==null||coins<c)return;coins-=c;save('coins',coins);up[u[0]]++;save('up_'+u[0],up[u[0]]);audioInit();SFX.buy();shop();showBest()}}
 function openShop(from){shopFrom=from;$(from).classList.add('hide');shop();$('shop').classList.remove('hide')}
 $('shopBtn').onclick=()=>openShop('menu');$('shopBtn2').onclick=()=>openShop('over');
 $('shopReset').onclick=()=>{let back=0;for(const u of UPG){for(let i=0;i<up[u[0]];i++)back+=u[4][i];up[u[0]]=0;save('up_'+u[0],0)}coins+=back;save('coins',coins);shop();showBest();reset();$('shopReset').textContent=back?'Vráceno '+back+' mincí':'Nic k vrácení'};
@@ -636,7 +704,7 @@ $('faceBtn').onclick=()=>{if(!premium){note('Vlastní fotka je v prémiové verz
 $('faceIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2*.7,s,s,0,0,256,256);face=c;$('facePrev').src=c.toDataURL('image/jpeg',.8);$('facePrev').classList.remove('hide');URL.revokeObjectURL(img.src);prem()};img.src=URL.createObjectURL(f)};
 
 document.fonts&&document.fonts.ready.then(prem);prem();
-window.__G={SPD,set ctrl(v){ctrlX=v},get runCoins(){return runCoins},aimY,win,get Z(){return Z},get b(){return b},get objs(){return objs},get rings(){return rings},get S(){return S},tap,launch,start};
+window.__G={SPD,set ctrl(v){ctrlX=v},get runCoins(){return runCoins},aimY,win,get Z(){return Z},get b(){return b},get objs(){return objs},get rings(){return rings},get S(){return S},tap,launch,start,SFX,setMus,audioInit,get AC(){return AC},get musStep(){return musStep},get musMode(){return musMode},get WND(){return WND}};
 }
 </script>
 </body></html>
