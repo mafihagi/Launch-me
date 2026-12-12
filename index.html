@@ -55,6 +55,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .ubuy{font:800 15px 'Baloo 2',sans-serif;border:0;border-radius:999px;padding:6px 12px;min-height:44px;min-width:78px;background:#ffd23f;color:#3b2500;box-shadow:0 4px 0 #c99a00;cursor:pointer;flex:none}
 .ubuy:disabled{background:#ffffff30;color:#fff9;box-shadow:none;cursor:default}
 .ubuy:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
+.ci{width:1.15em;height:1.15em;vertical-align:-.22em;margin:0 .12em}
 .coinbig{font-size:22px;font-weight:800;color:#ffd23f;text-shadow:0 2px 0 #0006}
 #note{min-height:20px;font-size:14px;color:#ffd23f;text-shadow:0 1px 3px #000}
 </style></head><body>
@@ -71,8 +72,8 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <input type="file" id="faceIn" accept="image/*" class="hide">
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
-    <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">Mince: 0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 42</div>
+    <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 43</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -88,7 +89,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
   </div>
   <div class="ov hide" id="shop">
     <h2>Obchod</h2>
-    <div class="coinbig" id="shopC">🪙 0</div>
+    <div class="coinbig" id="shopC">0</div>
     <p class="small" style="margin:0">Mince sbíráš v letu: v kruzích, v řadách mincí bokem i za racka a satelit. Vylepšení platí navždy.</p>
     <div class="ulist" id="ulist"></div>
     <button class="btn" id="shopBack" type="button">Zpět</button>
@@ -110,7 +111,9 @@ const ro=new ResizeObserver(resize);ro.observe(box);resize();
 let Z=.6;const R=30,M=3,RR=71; // měřítko obrazovky, poloměr balónku, převod na metry
 const ZONES=[[0,'Zahrada'],[1500,'Ptačí dálnice'],[6500,'Mraky'],[13000,'Stratosféra'],[20000,'Atmosféra – hoří to!'],[28000,'Vesmír'],[38000,'Zóna UFO'],[48000,'Planeta Zorg']];
 const ZS=3; // roztažení zón do výšky
-const FIRE0=20000*ZS,FIRE1=28000*ZS;
+const ZA=6,ZV=28000; // cesta do vesmíru je natažená (ZA), od vesmíru dál se zóny počítají jako dřív (ZS); rychlost rakety se nemění
+const zOf=y=>y<ZV*ZA?y/ZA:ZV+(y-ZV*ZA)/ZS, yOf=z=>z<ZV?z*ZA:ZV*ZA+(z-ZV)*ZS; // výška ve světě <-> výška v zónách
+const FIRE0=yOf(20000),FIRE1=yOf(28000);
 const SKY=[[0,'#7ec8f0','#d4f1ff'],[6500,'#5aaee8','#c2e6fb'],[13000,'#3474c8','#93c6f2'],[20000,'#152f7a','#3f6fc0'],[24000,'#2a1640','#d0582a'],[28500,'#110c38','#2b1f63'],[38000,'#0f1238','#2c2264'],[48000,'#240a38','#6a2a7a']];
 const rnd=(a,b)=>a+Math.random()*(b-a), cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -201,12 +204,12 @@ function addPick(a,g){ // bonusy mezi kruhy: s náklonem bokem trasy, bez náklo
   for(let i=0;i<n;i++)objs.push({k,y:y+(i-(n-1)/2)*sp,g,off,x:g.ox+off,got:0,ph:i*.6})}
 function addObjs(){
   while(nextObj<b.y+H/Z*1.4){
-    const y=nextObj,z=zoneAt(y/ZS);
-    if(y>1300*ZS&&y<10500*ZS&&Math.random()<.45){ // racek mířící do dráhy balónku
+    const y=nextObj,z=zoneAt(zOf(y));
+    if(y>yOf(1300)&&y<yOf(10500)&&Math.random()<.45){ // racek mířící do dráhy balónku
       const dir=Math.random()<.5?1:-1,vx=rnd(70,120)*dir,tA=(y-b.y)/Math.max(350,b.vy||800);
       objs.push({k:'gull',y,x:W/2-vx*tA*.6+rnd(-90,90),vx,hit:0,rot:0,vy:0});
     }
-    if(y>8000*ZS&&y<13000*ZS&&Math.random()<.3)objs.push({k:'bolt',y,x:rnd(.25,.75)*W,done:0,tt:0});
+    if(y>yOf(8000)&&y<yOf(13000)&&Math.random()<.3)objs.push({k:'bolt',y,x:rnd(.25,.75)*W,done:0,tt:0});
     if(z===3&&Math.random()<.35)objs.push(Math.random()<.5?{k:'jet',y,x:-120,vx:420}:{k:'wb',y,x:rnd(.15,.85)*W,said:0});
     if(z===5){const r=Math.random();if(r<.45)objs.push({k:'sat',y,x:Math.random()<.5?-40:W+40,hit:0,rot:0,vx:0});else if(r<.7)objs.push({k:'astro',y,x:rnd(.15,.85)*W,said:0})}
     if(z===6&&Math.random()<.5)objs.push({k:'ufo',y,x:Math.random()<.5?-80:W+80,st:0,tt:0});
@@ -288,7 +291,7 @@ function update(dt){
     for(const g of rings)if(!g.st&&aimY()>g.y+win()+b.vy*.08&&!pendOn(g)){if(g.k==='red')g.st=3;else{g.st=2;combo=0;say('Pozdě!','#ff8a80',24,g.x)}}
     if(b.fever>0&&(b.fever-=dt)<=0)say('Konec HYPER','#fff',24);
     if(!recordSaid&&best>0&&(b.y-gnd())*M>best){recordSaid=true;say('NOVÝ REKORD!','#ffd23f',34);SFX.hyper()}
-    const zi=zoneAt(b.y/ZS);if(zi>zoneI){zoneI=zi;banner={s:ZONES[zi][1],life:2.4}}
+    const zi=zoneAt(zOf(b.y));if(zi>zoneI){zoneI=zi;banner={s:ZONES[zi][1],life:2.4}}
     const fire=b.y>FIRE0&&b.y<FIRE1&&b.vy>500?cl((b.vy-500)/700,.3,1):0;
     if(fire&&!fireOn){fireOn=true;SFX.fire();say('Horkóóó!','#ffb347',32)}
     if(fire){b.soot=Math.min(1,b.soot+dt*.25);for(let i=0;i<3;i++){const a=rnd(-2.6,-.5);particle({x:b.x+Math.cos(a)*R,y:b.y+(-Math.sin(a))*R*1.1/Z*.6,vx:Math.cos(a)*40,vy:b.vy-rnd(300,600),k:'fire',life:.45,max:.45,s:rnd(4,10)*fire})}}
@@ -343,8 +346,8 @@ const REV_C=50; // druhá šance za mince (jednou za let, buď reklama, nebo min
 function gameOver(){if(S!=='flight')return;S='over';SFX.over();const h=Math.max(0,Math.floor((b.y-gnd())*M)),nb=h>best;if(nb){best=h;save('best',best)}
   coins+=runCoins-runSaved;runSaved=runCoins;save('coins',coins);const miss=best-h;
   $('ovT').textContent=nb?'Nový rekord!':miss<best*.1?'Tak blízko! Chybělo '+miss.toLocaleString('cs-CZ')+' m':'Do rekordu chybělo '+miss.toLocaleString('cs-CZ')+' m';
-  $('ovC').textContent='+'+runCoins+' mincí (celkem '+coins+')';$('ovH').textContent=h.toLocaleString('cs-CZ')+' m';$('ovB').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';
-  $('revive').classList.toggle('hide',revived);$('reviveC').classList.toggle('hide',revived);$('reviveC').disabled=coins<REV_C;$('reviveC').textContent=coins<REV_C?'Pokračovat za '+REV_C+' mincí (máš '+coins+')':'Pokračovat za '+REV_C+' mincí';$('revive').textContent=premium?'Pokračovat (bez reklamy)':'Pokračovat za reklamu';$('over').classList.remove('hide')}
+  $('ovC').innerHTML='+'+runCoins+CI+' (celkem '+coins+CI+')';$('ovH').textContent=h.toLocaleString('cs-CZ')+' m';$('ovB').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';
+  $('revive').classList.toggle('hide',revived);$('reviveC').classList.toggle('hide',revived);$('reviveC').disabled=coins<REV_C;$('reviveC').innerHTML=coins<REV_C?'Pokračovat za '+REV_C+CI+' (máš '+coins+')':'Pokračovat za '+REV_C+CI;$('revive').textContent=premium?'Pokračovat (bez reklamy)':'Pokračovat za reklamu';$('over').classList.remove('hide')}
 
 /* ---------- grafika (obrázky) ---------- */
 const RING={kr:220.7,krz:220.7,krp:220.7}; // poloměr středu obruče v obrázku (px z 512)
@@ -363,7 +366,7 @@ function cloud(x,y,s,a){ctx.globalAlpha=a;const g=ctx.createLinearGradient(0,y-4
 // ozdoby pozadí: mraky, planety, mlhoviny – jen sem tam, s paralaxou
 const DECO={cl:['mrak_1','mrak_2','mrak_3','mrak_4','mrak_1','mrak_2'],sp:['planeta_1','planeta_2','planeta_3','planeta_4'],neb:['mlhovina_1','mlhovina_2']};
 const pick=a=>a[Math.random()*a.length|0];
-function decoStep(dt){const zy=b.y/ZS,v=Math.max(0,b.vy)*Z;for(const d of deco)d.y+=v*d.p*dt;deco=deco.filter(d=>d.y-d.h<H+40);
+function decoStep(dt){const zy=zOf(b.y),v=Math.max(0,b.vy)*Z;for(const d of deco)d.y+=v*d.p*dt;deco=deco.filter(d=>d.y-d.h<H+40);
   if(S!=='flight')return;decoD-=v*dt*.6;if(decoD>0)return;let k=null;
   if(zy>1200&&zy<26000){const im=IMG[pick(zy>19000?['mrak_4']:DECO.cl)];if(im&&im.ok){const fr=Math.random()<.25,sc=fr?rnd(1.1,1.5):rnd(.45,.95);k={im,front:fr,p:fr?1.25:rnd(.45,.7),a:fr?.45:.95,w:W*.6*sc}}decoD=rnd(.5,1)*H}
   else if(zy>=26000){const neb=Math.random()<.35,im=IMG[pick(neb?DECO.neb:DECO.sp)];if(im&&im.ok)k={im,front:false,p:neb?.18:rnd(.25,.4),a:neb?.5:1,w:neb?W*rnd(.9,1.3):W*rnd(.2,.42)};decoD=rnd(.9,1.6)*H}
@@ -371,10 +374,10 @@ function decoStep(dt){const zy=b.y/ZS,v=Math.max(0,b.vy)*Z;for(const d of deco)d
   if(k){k.h=k.w*k.im.naturalHeight/k.im.naturalWidth;k.x=rnd(-.05,1.05)*W;k.y=-k.h*.6;k.f=Math.random()<.5;deco.push(k)}}
 function drawDeco(front){for(const d of deco){if(d.front!==front)continue;ctx.globalAlpha=d.a;ctx.save();ctx.translate(d.x,d.y);if(d.f)ctx.scale(-1,1);ctx.drawImage(d.im,-d.w/2,-d.h/2,d.w,d.h);ctx.restore()}ctx.globalAlpha=1}
 function drawBg(){
-  const[top,bot]=sky(b.y/ZS),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  const sa=cl((b.y/ZS-17000)/10000,0,1);if(sa>0){ctx.fillStyle='#fff';for(const s of stars){ctx.globalAlpha=sa*(.5+.5*Math.sin(t*2+s.x*40));const yy=((s.y*H+b.y*Z*s.p)%H+H)%H;ctx.fillRect(s.x*W,yy,s.s,s.s)}ctx.globalAlpha=1}
-  if(b.y/ZS>27000&&b.y/ZS<46000){const k=(b.y/ZS-27000);const cy=H*.95+k*.02+H*1.6;ctx.globalAlpha=cl(1-k/18000,0,1);const eg=ctx.createRadialGradient(W*.3,cy-H*1.6,10,W/2,cy,H*1.7);eg.addColorStop(0,'#6fb7ff');eg.addColorStop(.6,'#1e5fb0');eg.addColorStop(1,'#0b2a5e');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(W/2,cy,H*1.7,0,7);ctx.fill();ctx.strokeStyle='#9fd4ff88';ctx.lineWidth=6;ctx.stroke();ctx.globalAlpha=1}
-  if(b.y/ZS>44000){const cy=-W*.9+(b.y/ZS-44000)*.06;if(cy<H+W&&IMG.planeta_zorg&&IMG.planeta_zorg.ok){const im=IMG.planeta_zorg,w=W*1.7,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,W*.9-w/2,cy-h/2,w,h)}else if(cy<H+W){const pg=ctx.createRadialGradient(W*.75,cy-W*.3,10,W*.95,cy,W*.9);pg.addColorStop(0,'#e59cff');pg.addColorStop(1,'#5b1f7a');ctx.fillStyle=pg;ctx.beginPath();ctx.arc(W*.95,cy,W*.9,0,7);ctx.fill();ctx.strokeStyle='#ffb3f566';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(W*.95,cy,W*1.3,W*.18,-.3,0,7);ctx.stroke()}}
+  const[top,bot]=sky(zOf(b.y)),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const sa=cl((zOf(b.y)-17000)/10000,0,1);if(sa>0){ctx.fillStyle='#fff';for(const s of stars){ctx.globalAlpha=sa*(.5+.5*Math.sin(t*2+s.x*40));const yy=((s.y*H+b.y*Z*s.p)%H+H)%H;ctx.fillRect(s.x*W,yy,s.s,s.s)}ctx.globalAlpha=1}
+  {const zq=zOf(b.y);if(zq>27000&&zq<46000){const k=(zq-27000);const cy=H*.95+k*.02+H*1.6;ctx.globalAlpha=cl(1-k/18000,0,1);const eg=ctx.createRadialGradient(W*.3,cy-H*1.6,10,W/2,cy,H*1.7);eg.addColorStop(0,'#6fb7ff');eg.addColorStop(.6,'#1e5fb0');eg.addColorStop(1,'#0b2a5e');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(W/2,cy,H*1.7,0,7);ctx.fill();ctx.strokeStyle='#9fd4ff88';ctx.lineWidth=6;ctx.stroke();ctx.globalAlpha=1}}
+  if(zOf(b.y)>44000){const cy=-W*.9+(zOf(b.y)-44000)*.06;if(cy<H+W&&IMG.planeta_zorg&&IMG.planeta_zorg.ok){const im=IMG.planeta_zorg,w=W*1.7,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,W*.9-w/2,cy-h/2,w,h)}else if(cy<H+W){const pg=ctx.createRadialGradient(W*.75,cy-W*.3,10,W*.95,cy,W*.9);pg.addColorStop(0,'#e59cff');pg.addColorStop(1,'#5b1f7a');ctx.fillStyle=pg;ctx.beginPath();ctx.arc(W*.95,cy,W*.9,0,7);ctx.fill();ctx.strokeStyle='#ffb3f566';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(W*.95,cy,W*1.3,W*.18,-.3,0,7);ctx.stroke()}}
   if(S==='flight'&&b.vy>900){const n=Math.min(28,(b.vy-900)/80|0),sp=b.vy*Z*2.2+500;ctx.strokeStyle=b.fever>0?'rgba(255,200,90,.5)':'rgba(255,255,255,.28)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<n;i++){const xx=(i*0.618%1)*W,yy=((i*173+t*sp)%(H+300))-150,L=40+b.vy/30;ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+L)}ctx.stroke()}
   drawDeco(false);
   const gy=sy(0);
@@ -571,7 +574,8 @@ function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;frameT=perfo
 requestAnimationFrame(loop);
 
 /* ---------- menu, reklama, obličej ---------- */
-const showBest=()=>{$('bestM').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';$('coinM').textContent='Mince: '+coins};showBest();
+const CI='<img class="ci" src="assets/mince.png?v=41" alt="mincí">';
+const showBest=()=>{$('bestM').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';$('coinM').innerHTML=CI+coins};showBest();
 function start(){audioInit();try{if(tiltOn&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}reset();S='aim';$('menu').classList.add('hide');$('over').classList.add('hide')}
 $('play').onclick=start;$('again').onclick=start;
 $('toMenu').onclick=()=>{reset();S='menu';showBest();$('over').classList.add('hide');$('menu').classList.remove('hide')};
@@ -585,8 +589,8 @@ const tltTxt=()=>$('tlt').textContent='Náklon: '+(tiltOn?'zap.':'vyp.');tltTxt(
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
 let shopFrom='menu';
-function shop(){$('shopC').textContent='🪙 '+coins;$('ulist').innerHTML=UPG.map(([k,ic,n,d,pr])=>{const L=up[k],max=L>=pr.length,c=pr[L];
-  return `<div class="urow"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small><div class="pips">${pr.map((_,i)=>`<i class="${i<L?'on':''}"></i>`).join('')}</div></div><button class="ubuy" type="button" data-k="${k}" ${max||coins<c?'disabled':''}>${max?'Max':'🪙 '+c}</button></div>`}).join('');
+function shop(){$('shopC').innerHTML=CI+coins;$('ulist').innerHTML=UPG.map(([k,ic,n,d,pr])=>{const L=up[k],max=L>=pr.length,c=pr[L];
+  return `<div class="urow"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small><div class="pips">${pr.map((_,i)=>`<i class="${i<L?'on':''}"></i>`).join('')}</div></div><button class="ubuy" type="button" data-k="${k}" ${max||coins<c?'disabled':''}>${max?'Max':CI+c}</button></div>`}).join('');
   for(const el of $('ulist').querySelectorAll('.ubuy'))el.onclick=()=>{const u=UPG.find(q=>q[0]===el.dataset.k),c=u[4][up[u[0]]];if(c==null||coins<c)return;coins-=c;save('coins',coins);up[u[0]]++;save('up_'+u[0],up[u[0]]);audioInit();SFX.coin();shop();showBest()}}
 function openShop(from){shopFrom=from;$(from).classList.add('hide');shop();$('shop').classList.remove('hide')}
 $('shopBtn').onclick=()=>openShop('menu');$('shopBtn2').onclick=()=>openShop('over');
