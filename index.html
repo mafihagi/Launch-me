@@ -57,7 +57,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">Mince: 0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 29</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 30</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -148,7 +148,7 @@ function addRings(){
     const zy=nextRing/ZS,prev=rings.filter(g=>g.k!=='red').slice(-1)[0],first=!rings.length&&!revived;
     const ox=first?W/2:cl((prev?prev.ox:W/2)+rnd(-.28,.28)*W,W*.2,W*.8);
     const amp=zy<6500?0:Math.min(W*.22,(zy-6500)/30000*W*.22); // od mraků se kruhy hýbou do stran
-    const mk=(y,ox,k)=>({y,ox,x:ox,amp:k==='red'?0:amp,ph:rnd(0,6.28),w:rnd(1.3,2.1),k,st:0,q:0,t:0});
+    const XL=Math.max(W*.26,80),mk=(y,ox,k)=>(ox=cl(ox,XL,W-XL),{y,ox,x:ox,amp:k==='red'?0:amp,ph:rnd(0,6.28),w:rnd(1.3,2.1),k,st:0,q:0,t:0});
     const g=mk(nextRing,ox,!first&&zy>1500&&Math.random()<.07?'gold':'n');g.first=first;rings.push(g);
     if(prev&&!first)addPick(prev,g);
     const v=Math.max(b.vy,700);let gap=Math.max(.8*H/zT(Math.max(v,1500)),Math.min(1.3*H/zT(Math.max(v,1500)),distIn(v,b.y,1.3)));
@@ -164,7 +164,7 @@ function addPick(a,g){ // bonusy mezi kruhy: s náklonem bokem trasy, bez náklo
   const side=tiltX!=null,r=Math.random();let k=side?(r<.28?'coin':r<.40?'rkt':r<.50?'bub':''):(r<.15?'coin':r<.21?'rkt':r<.27?'bub':'');
   if(!b.seenR&&b.gaps>=3)k='rkt';else if(!b.seenB&&b.gaps>=6&&k!=='rkt')k='bub'; // první rachejtle a bublina přijdou vždy brzy
   if(k==='rkt')b.seenR=1;if(k==='bub')b.seenB=1;if(!k)return;
-  let off=0;if(side){const sg=Math.random()<.5?-1:1;off=sg*rnd(.28,.4)*W;if(g.ox+off<40||g.ox+off>W-40)off=-off}
+  let off=0;if(side){const sg=Math.random()<.5?-1:1;off=sg*rnd(.28,.4)*W;if(g.ox+off<58||g.ox+off>W-58)off=-off;off=cl(g.ox+off,58,W-58)-g.ox}
   const y=a.y+(g.y-a.y)*rnd(.42,.58),n=k==='coin'?5:1,sp=46/zT(Math.max(b.vy,1500));
   for(let i=0;i<n;i++)objs.push({k,y:y+(i-(n-1)/2)*sp,g,off,x:g.ox+off,got:0,ph:i*.6})}
 function addObjs(){
@@ -252,8 +252,8 @@ function update(dt){
     if(lat!=null){lat0+=(lat-lat0)*Math.min(1,dt*.12); // střed se pomalu dorovná, když změníš polohu
       let d=lat-lat0;d=Math.abs(d)<.04?0:d-Math.sign(d)*.04;tiltX=cl(d/.3,-1,1)*W*.45} // ~20° = plná výchylka
     {const tg=rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY()-win());ctrlX=(tg?tg.x:W/2)+(tiltX||0)}
-    ctrlX=cl(ctrlX,26,W-26);b.x+=(ctrlX-b.x)*Math.min(1,dt*(tiltX!=null?8:5));
-    for(const g of rings)if(g.amp&&!g.st)g.x=g.ox+g.amp*Math.sin(t*g.w+g.ph);
+    ctrlX=cl(ctrlX,58,W-58);b.x+=(ctrlX-b.x)*Math.min(1,dt*(tiltX!=null?8:5));
+    {const XL=Math.max(W*.26,80);for(const g of rings)if(g.amp&&!g.st){const a=Math.max(0,Math.min(g.amp,g.ox-XL,W-XL-g.ox));g.x=g.ox+a*Math.sin(t*g.w+g.ph)}} // kruh nikdy neujede k okraji
     for(const g of rings)if(!g.st&&aimY()>g.y+win()+b.vy*.08&&!pendOn(g)){if(g.k==='red')g.st=3;else{g.st=2;combo=0;say('Pozdě!','#ff8a80',24,g.x)}}
     if(b.fever>0&&(b.fever-=dt)<=0)say('Konec HYPER','#fff',24);
     if(!recordSaid&&best>0&&(b.y-gnd())*M>best){recordSaid=true;say('NOVÝ REKORD!','#ffd23f',34);SFX.hyper()}
