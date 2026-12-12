@@ -73,7 +73,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 45</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 46</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -331,7 +331,7 @@ function updObj(o,dt){
   if(o.k==='gull'){o.x+=o.vx*dt;if(o.hit){o.rot+=dt*9;o.y+=o.vy*dt}
     else if(S==='flight'&&Math.abs(dx)<R+20&&Math.abs(dy)<R+16){o.hit=1;o.vy=b.vy*.35;o.vx*=-.6;SFX.kiki();shake=.5;runCoins+=5;say('KIKIRIKÍÍ! +5','#fff',36);
       for(let i=0;i<16;i++)particle({x:o.x,y:o.y,vx:rnd(-160,160),vy:b.vy*rnd(.75,1.05),k:'feather',life:2.4,max:2.4,rot:rnd(0,6),vr:rnd(-5,5)})}}
-  if(o.k==='bolt'&&!o.done&&Math.abs(dy)<160){o.done=1;o.tt=.35;flash=1;SFX.zap();b.zap=1.2;b.vy+=160;say('BZZZT!','#fff59d',36)}
+  if(o.k==='bolt'&&!o.done&&Math.abs(dy)<160){o.done=1;o.tt=.6;flash=1;SFX.zap();b.zap=1.2;b.vy+=160;say('BZZZT!','#fff59d',36)}
   if(o.k==='bolt')o.tt=Math.max(0,o.tt-dt);
   if(o.k==='jet')o.x+=o.vx*dt;
   if(o.k==='met'){o.x+=o.vx*dt;o.rot+=o.vr*dt;if(!o.hit&&S==='flight'&&!(b.rk>0)&&Math.abs(dx)<o.r+22&&Math.abs(dy)<o.r+26){o.hit=1;o.vx*=-.4;shake=.7;
@@ -537,9 +537,9 @@ function drawObj(o,front){
     ctx.fillStyle='#9aa7b0';ctx.beginPath();ctx.moveTo(-20,0);ctx.lineTo(-32,-4);ctx.lineTo(-30,5);ctx.fill();
     ctx.fillStyle='#e8eef2';ctx.beginPath();ctx.moveTo(4,-2);ctx.quadraticCurveTo(-10,-24*f-6,-22,-18*f);ctx.lineTo(8,3);ctx.fill();
     ctx.fillStyle='#222';ctx.font='700 9px sans-serif';if(o.hit)ctx.fillText('x',16,-6);else ell(19,-8,1.8,1.8,'#222')}
-  else if(o.k==='bolt'){ctx.restore();if(IMG.bmr&&IMG.bmr.ok&&IMG.bbl&&IMG.bbl.ok){const k=150/424,ph=o.x*.37,ax=-75+212*k,ay=-63+205*k;ctx.save();ctx.translate(x,y+Math.sin(t*1.6+ph)*3); // blesk visí z mraku, kývá se a bliká
-      ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.sin(t*2.6+ph)*.14+Math.sin(t*9+ph)*.03);ctx.scale(1+.05*Math.sin(t*7+ph),1+.1*Math.sin(t*5+ph));ctx.globalAlpha=o.tt>0?1:.65+.35*Math.abs(Math.sin(t*13+ph))*(Math.sin(t*2.1+ph)>.85?.2:1);ctx.drawImage(IMG.bbl,-212*k,-15*k,424*k,322*k);ctx.restore();
-      ctx.drawImage(IMG.bmr,-75,-63,150,272*k);ctx.restore()}else if(IMG.blesk&&IMG.blesk.ok){ctx.save();ctx.translate(x,y);spr('blesk',150,.5,.35);ctx.restore()}else{cloud(x,y,1.5,.98);ell(x,y+20,70,14,'#55657a44')}if(o.tt>0){ctx.strokeStyle='#fffde7';ctx.lineWidth=4;ctx.shadowColor='#fff59d';ctx.shadowBlur=20;ctx.beginPath();let px=x,py=y+20;ctx.moveTo(px,py);while(py<by0-10){px+=(b.x-px)*.3+rnd(-18,18);py+=28;ctx.lineTo(px,py)}ctx.stroke();ctx.shadowBlur=0}return}
+  else if(o.k==='bolt'){ctx.restore();if(IMG.bmr&&IMG.bmr.ok&&IMG.bbl&&IMG.bbl.ok){const k=150/424,ax=-75+212*k,ay=-63+205*k;ctx.save();ctx.translate(x,y); // blesk není vidět, zableskne se, když raketa proletí kolem
+      if(o.tt>0&&((o.tt*22|0)%4!==2)){ctx.save();ctx.translate(ax,ay);ctx.globalAlpha=cl(o.tt/.15,0,1);ctx.drawImage(IMG.bbl,-212*k,-15*k,424*k,322*k);ctx.restore()}
+      ell(ax,ay+6,58,16,'#2f2a44');ctx.drawImage(IMG.bmr,-75,-63,150,272*k);if(o.tt>0){ctx.globalAlpha=cl(o.tt/.6,0,1)*.5;ctx.globalCompositeOperation='lighter';ctx.drawImage(IMG.bmr,-75,-63,150,272*k);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}ctx.restore();return}else if(IMG.blesk&&IMG.blesk.ok){ctx.save();ctx.translate(x,y);spr('blesk',150,.5,.35);ctx.restore()}else{cloud(x,y,1.5,.98);ell(x,y+20,70,14,'#55657a44')}if(o.tt>0){ctx.strokeStyle='#fffde7';ctx.lineWidth=4;ctx.shadowColor='#fff59d';ctx.shadowBlur=20;ctx.beginPath();let px=x,py=y+20;ctx.moveTo(px,py);while(py<by0-10){px+=(b.x-px)*.3+rnd(-18,18);py+=28;ctx.lineTo(px,py)}ctx.stroke();ctx.shadowBlur=0}return}
   else if(o.k==='jet'){ctx.restore();ctx.strokeStyle='#ffffff88';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-400,y);ctx.lineTo(x-30,y);ctx.stroke();ctx.save();ctx.translate(x,y);if(spr('letadlo',130)){}else{ctx.fillStyle='#cfd8dc';ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(-25,-6);ctx.lineTo(-25,6);ctx.fill();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-14,-16);ctx.lineTo(-18,0);ctx.lineTo(-14,16);ctx.fill()}}
   else if(o.k==='wb'&&spr('meteo',74,.5,.62)){}
   else if(o.k==='wb'){ell(0,-30,30,34,'#f5f5f5');ell(-9,-42,7,10,'#fff');ctx.strokeStyle='#ccc';ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(0,30);ctx.stroke();ctx.fillStyle='#ff7043';ctx.fillRect(-8,30,16,12);ctx.fillStyle='#333';ell(-9,-32,2.5,2.5,'#333');ell(9,-32,2.5,2.5,'#333')}
