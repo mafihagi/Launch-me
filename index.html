@@ -23,6 +23,7 @@ html,body{margin:0;height:100%;background:#0d1b2a;overflow:hidden;font-family:'B
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:#fff;padding:24px;background:linear-gradient(#0000 20%,#0007)}
 .hide{display:none!important}
+#menu,#over{justify-content:safe center;overflow-y:auto;gap:10px}#menu h1{font-size:56px}
 h1{font-size:64px;line-height:1;margin:0;font-weight:800;text-shadow:0 4px 0 #c0392b,0 10px 22px #0006}
 h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .big{font-size:52px;font-weight:800;line-height:1;text-shadow:0 4px 0 #0005}
@@ -42,6 +43,16 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .vc .lk{position:absolute;top:2px;right:2px;background:#ffd23f;color:#3b2500;border-radius:99px;font-size:9px;padding:0 4px}
 .vc:focus-visible{outline:3px solid #fff}
 .row{display:flex;gap:10px;align-items:center;justify-content:center}
+#shop{background:linear-gradient(#1b2d40ee,#0d1b2af2);justify-content:flex-start;padding-top:28px;overflow-y:auto;z-index:7}
+.ulist{display:flex;flex-direction:column;gap:10px;width:100%;max-width:360px}
+.urow{display:flex;align-items:center;gap:10px;background:#ffffff14;border:2px solid #ffffff22;border-radius:18px;padding:10px 12px;text-align:left}
+.urow .ic{font-size:30px;width:40px;text-align:center;flex:none}
+.urow .tx{flex:1;min-width:0}.urow b{font-size:17px;display:block;line-height:1.1}.urow small{font-size:12.5px;opacity:.8;display:block;line-height:1.2}
+.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:7px;border-radius:4px;background:#ffffff30}.pips i.on{background:#ffd23f}
+.ubuy{font:800 15px 'Baloo 2',sans-serif;border:0;border-radius:999px;padding:6px 12px;min-height:44px;min-width:78px;background:#ffd23f;color:#3b2500;box-shadow:0 4px 0 #c99a00;cursor:pointer;flex:none}
+.ubuy:disabled{background:#ffffff30;color:#fff9;box-shadow:none;cursor:default}
+.ubuy:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
+.coinbig{font-size:22px;font-weight:800;color:#ffd23f;text-shadow:0 2px 0 #0006}
 #note{min-height:20px;font-size:14px;color:#ffd23f;text-shadow:0 1px 3px #000}
 </style></head><body>
 <div id="game">
@@ -51,13 +62,14 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <h1>Launch me</h1>
     <p class="small">Švihni nahoru = start. <b>Ťukni</b>, když je okénko uprostřed kruhu. Nakláněním telefonu míříš (v aplikaci). 5 perfektních za sebou = <b>HYPER</b>. Červené kruhy neťukej!</p>
     <button class="btn" id="play" type="button">Hrát</button>
+    <button class="btn alt" id="shopBtn" type="button">Obchod 🛒</button>
     <div class="vrow" id="vrow"></div>
     <div class="row"><img id="facePrev" class="hide" alt="Tvůj obličej"><button class="btn alt" id="faceBtn" type="button">Moje fotka do okénka</button></div>
     <input type="file" id="faceIn" accept="image/*" class="hide">
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">Mince: 0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 31</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 32</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -67,7 +79,15 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <span class="pill" id="ovC">+0 mincí</span>
     <button class="btn" id="revive" type="button">Pokračovat za reklamu</button>
     <button class="btn alt" id="again" type="button">Znovu</button>
+    <button class="btn alt" id="shopBtn2" type="button">Obchod 🛒</button>
     <button class="btn alt" id="toMenu" type="button">Menu</button>
+  </div>
+  <div class="ov hide" id="shop">
+    <h2>Obchod</h2>
+    <div class="coinbig" id="shopC">🪙 0</div>
+    <p class="small" style="margin:0">Mince sbíráš v letu: v kruzích, v řadách mincí bokem i za racka a satelit. Vylepšení platí navždy.</p>
+    <div class="ulist" id="ulist"></div>
+    <button class="btn" id="shopBack" type="button">Zpět</button>
   </div>
   <div class="ov hide" id="ad">
     <h2>Tady poběží reklama</h2>
@@ -95,6 +115,13 @@ function sky(y){let i=0;while(i<SKY.length-1&&SKY[i+1][0]<=y)i++;const A=SKY[i],
 const zoneAt=y=>{let i=0;while(i<ZONES.length-1&&ZONES[i+1][0]<=y)i++;return i};
 const load=k=>{try{return localStorage.getItem('vzhuru_'+k)}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem('vzhuru_'+k,v)}catch(e){}};
+const UPG=[ // obchod: [klíč, ikona, název, popis, ceny úrovní]
+  ['odpal','🚀','Silnější odpal','Ze země vyletíš rychleji',[40,100,220,400,700]],
+  ['boost','⚡','Větší boost','Kruhy tě víc zrychlí',[60,140,280,500,850]],
+  ['aero','🪶','Aerodynamika','Raketa méně brzdí',[60,140,280,500,850]],
+  ['okno','⭕','Větší kruhy','Kruhy jsou větší, snáz trefíš',[50,120,250,450,750]],
+  ['bub','🫧','Bublina na start','Začneš s ochrannou bublinou',[250,800]]];
+const up={};for(const u of UPG)up[u[0]]=Math.min(u[4].length,+(load('up_'+u[0])||0));
 
 /* ---------- zvuky (syntetické zástupné) ---------- */
 let AC=null,sound=load('snd')!=='0';
@@ -126,17 +153,17 @@ const AIM={rocket:-8,astro:-23,balloon:4,car:-14,tub:-20}; // kde je okénko vů
 const aimY=()=>b.y-AIM[veh]/Z;
 let bgS=0,S='menu',b,rings,objs,parts,texts,nextRing,nextObj,zoneI,banner,shake,flash,combo,revived,t=0,by0,face=null,best=+(load('best')||0),fireOn=false,dogBark=0,coins=+(load('coins')||0),runCoins=0,runSaved=0,recordSaid=false,ctrlX=180,tiltX=null;
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rnd(.6,2),p:rnd(.02,.08)}));
-function reset(){b={x:W/2,y:gnd(),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=0;b.rk=0;bgS=0;b.gaps=0;b.seenR=0;b.seenB=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=950;nextObj=900;zoneI=0;banner=null;shake=0;flash=0;combo=0;revived=false;by0=H*.74;fireOn=false}
+function reset(){b={x:W/2,y:gnd(),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=up.bub;b.rk=0;bgS=0;b.gaps=0;b.seenR=0;b.seenB=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=950;nextObj=900;zoneI=0;banner=null;shake=0;flash=0;combo=0;revived=false;by0=H*.74;fireOn=false}
 reset();
 const sy=(y,p=1)=>by0-(y-b.y)*Z*p;
 const scrV=v=>420+Math.max(0,v)*.12; // rychlost obrazu (px/s): roste s rychlostí rakety → boost je vidět
 const zT=v=>cl(scrV(v)/Math.max(1,v),.08,.6);
-const rr=()=>S==='flight'?RR*cl(Math.max(0,b.vy)*Z/560,1,1.3)*(1-Math.min(.18,b.y/ZS/260000)):RR; // rychleji = větší kruh, výš = menší
+const rr=()=>(1+.05*up.okno)*(S==='flight'?RR*cl(Math.max(0,b.vy)*Z/560,1,1.3)*(1-Math.min(.18,b.y/ZS/260000)):RR); // rychleji = větší kruh, výš = menší
 const ptz=()=>.36-Math.min(.14,b.y/ZS/340000); // zóna perfektního zásahu se s výškou zmenšuje
 const HX=.5; // váha vodorovné odchylky
 const win=()=>rr()/Z; // zóna zásahu = viditelný poloměr kruhu
 const LAT=.045,SPD=1.4,RKD=50000/M,RKT=1.6; // SPD = zrychlení herního času během letu // kompenzace zpoždění dotykového displeje (s)
-const decel=(v,y)=>150+.05*Math.max(0,v)+y*.0015; // zpomalování: hlavně stálé, málo závislé na rychlosti → rezerva vydrží
+const decel=(v,y)=>(150+.05*Math.max(0,v)+y*.0015)*(1-.05*up.aero); // zpomalování: hlavně stálé, málo závislé na rychlosti → rezerva vydrží
 function distIn(v,y0,T){let y=0;for(let i=0;i<T*30&&v>0;i++){v-=decel(v,y0+y)/30;y+=v/30}return y}
 function reachDist(v,y0){let y=0;for(let i=0;i<900&&v>0;i++){v-=decel(v,y0+y)/30;y+=v/30}return y}
 function needV(D){let lo=0,hi=6000;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(reachDist(m,b.y)>=D)hi=m;else lo=m}return hi}
@@ -190,8 +217,8 @@ let pts=[];
 function firstRingY(){ // první kruh až za ~1,5 s letu
   let y=b.y,v=b.vy,peak=y;for(let i=0;i<90&&v>0;i++){v-=decel(v,y)/60;y+=v/60;peak=y}
   return v>0?y:b.y+(peak-b.y)*.85}
-function launch(v){const vy=cl(v*1000,1700,3400);b.vy=vy;Z=zT(vy);if(lat!=null){lat0=lat;latSet=true}else latSet=false;nextRing=firstRingY();rings=[];b.up=true;b.sq=.25;S='flight';SFX.launch();
-  say('Síla '+Math.round((vy-1700)/17)+' %','#ffd23f',34);for(let i=0;i<14;i++)particle({x:b.x+rnd(-30,30),y:b.y,vx:rnd(-120,120),vy:rnd(-50,150),k:'dust',life:.8,max:.8})}
+function launch(v){const v0=cl(v*1000,1700,3400),vy=v0*(1+.06*up.odpal);b.vy=vy;Z=zT(vy);if(lat!=null){lat0=lat;latSet=true}else latSet=false;nextRing=firstRingY();rings=[];b.up=true;b.sq=.25;S='flight';SFX.launch();
+  say('Síla '+Math.round((v0-1700)/17)+' %','#ffd23f',34);for(let i=0;i<14;i++)particle({x:b.x+rnd(-30,30),y:b.y,vx:rnd(-120,120),vy:rnd(-50,150),k:'dust',life:.8,max:.8})}
 let frameT=performance.now();
 function judge(ts){ // snímek polohy v okamžiku dotyku (mezi snímky) minus zpoždění displeje
   const since=cl(((ts||performance.now())-frameT)/1000,0,.05),yT=aimY()+b.vy*SPD*(since-LAT),w=win(),R0=rr(),hx=tiltX!=null?HX:0; // bez náklonu se strana nehodnotí
@@ -205,7 +232,7 @@ function commit(j){
   if(d<=1){const q=d<ptz()?3:d<.6?2:1,gold=r.k==='gold';r.st=1;r.q=q;
     combo=q===3?combo+1:q===2?combo:0;
     if(q===3&&combo>=5&&combo%5===0&&b.fever<=0){b.fever=4.5;SFX.hyper();banner={s:'HYPER ×2!',life:2.4}}
-    let bonus=[0,150,300,480][q]*(1+Math.min(combo,8)*.08)*(gold?2.5:1)*(b.fever>0?2:1);
+    let bonus=[0,150,300,480][q]*(1+Math.min(combo,8)*.08)*(gold?2.5:1)*(b.fever>0?2:1)*(1+.12*up.boost);
     let nv=Math.max(b.vy,0);const zy=b.y/ZS;
     const nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>r.y)||{y:nextRing}).y,need=needV((nx-aimY())*1.15);
     // jistota doletu: Perfektní vždy, Super dole ano a výš čím dál méně, Ujde to jen částečně
@@ -531,6 +558,13 @@ $('snd').onclick=()=>{sound=!sound;save('snd',sound?'1':'0');$('snd').textConten
 const tltTxt=()=>$('tlt').textContent='Náklon: '+(tiltOn?'zap.':'vyp.');tltTxt();
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
+let shopFrom='menu';
+function shop(){$('shopC').textContent='🪙 '+coins;$('ulist').innerHTML=UPG.map(([k,ic,n,d,pr])=>{const L=up[k],max=L>=pr.length,c=pr[L];
+  return `<div class="urow"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small><div class="pips">${pr.map((_,i)=>`<i class="${i<L?'on':''}"></i>`).join('')}</div></div><button class="ubuy" type="button" data-k="${k}" ${max||coins<c?'disabled':''}>${max?'Max':'🪙 '+c}</button></div>`}).join('');
+  for(const el of $('ulist').querySelectorAll('.ubuy'))el.onclick=()=>{const u=UPG.find(q=>q[0]===el.dataset.k),c=u[4][up[u[0]]];if(c==null||coins<c)return;coins-=c;save('coins',coins);up[u[0]]++;save('up_'+u[0],up[u[0]]);audioInit();SFX.coin();shop();showBest()}}
+function openShop(from){shopFrom=from;$(from).classList.add('hide');shop();$('shop').classList.remove('hide')}
+$('shopBtn').onclick=()=>openShop('menu');$('shopBtn2').onclick=()=>openShop('over');
+$('shopBack').onclick=()=>{$('shop').classList.add('hide');$(shopFrom).classList.remove('hide')};
 function vrow(){const real=ctx;$('vrow').innerHTML=VEH.map(([id,n,free])=>`<button type="button" class="vc${id===veh?' on':''}" data-v="${id}"><canvas width="120" height="152"></canvas>${n}${!free&&!premium?'<span class="lk">Prémium</span>':''}</button>`).join('');
   for(const el of $('vrow').querySelectorAll('.vc')){const c=el.querySelector('canvas');ctx=c.getContext('2d');const k={rocket:.5,astro:.68,balloon:.72,car:.68,tub:.64}[el.dataset.v];ctx.scale(2,2);ctx.translate(30,el.dataset.v==='rocket'?36:40);ctx.scale(k,k);drawVehicle(0,0,el.dataset.v,true);
     el.onclick=()=>{const v=VEH.find(q=>q[0]===el.dataset.v);if(!v[2]&&!premium){note(v[1]+' je v prémiové verzi');return}veh=v[0];save('veh',veh);note('');reset();vrow()}}
