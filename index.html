@@ -29,6 +29,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .big{font-size:52px;font-weight:800;line-height:1;text-shadow:0 4px 0 #0005}
 .btn{font:700 20px 'Baloo 2',sans-serif;border:0;border-radius:999px;padding:10px 28px;min-height:48px;min-width:220px;background:#ffd23f;color:#3b2500;box-shadow:0 5px 0 #c99a00;cursor:pointer}
 .btn.alt{background:#fff;color:#1b2d40;box-shadow:0 5px 0 #9fb3c8;font-size:17px}
+.btn:disabled{opacity:.5;cursor:default}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .small{font-size:16px;max-width:310px;line-height:1.35;text-shadow:0 1px 3px #0008}
@@ -69,7 +70,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">Mince: 0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 34</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 35</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -78,6 +79,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <span class="pill" id="ovB">Rekord: 0 m</span>
     <span class="pill" id="ovC">+0 mincí</span>
     <button class="btn" id="revive" type="button">Pokračovat za reklamu</button>
+    <button class="btn" id="reviveC" type="button">Pokračovat za 50 mincí</button>
     <button class="btn alt" id="again" type="button">Znovu</button>
     <button class="btn alt" id="shopBtn2" type="button">Obchod 🛒</button>
     <button class="btn alt" id="toMenu" type="button">Menu</button>
@@ -335,11 +337,12 @@ function rescue(){b.bub--; // ochranná bublina odpálí raketu zpátky nahoru
   const nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY())||{y:nextRing}).y;b.vy=Math.min(4500,Math.max(1300,needV((nx-aimY())*1.15))+200);b.sq=-.2;shake=.4;SFX.ring(3,0);
   parts.push({k:'wave',x:b.x,y:b.y,vx:0,vy:b.vy,life:.6,max:.6,rot:0,vr:0});for(let i=0;i<18;i++){const a=Math.random()*6.28;particle({x:b.x+Math.cos(a)*40,y:b.y,vx:Math.cos(a)*rnd(80,220),vy:b.vy*.8+Math.sin(a)*rnd(80,220),k:'spark',c:'#8fe3ff',life:.6,max:.6})}
   say('BUBLINA TĚ ZACHRÁNILA!','#8fe3ff',28)}
+const REV_C=50; // druhá šance za mince (jednou za let, buď reklama, nebo mince)
 function gameOver(){if(S!=='flight')return;S='over';SFX.over();const h=Math.max(0,Math.floor((b.y-gnd())*M)),nb=h>best;if(nb){best=h;save('best',best)}
   coins+=runCoins-runSaved;runSaved=runCoins;save('coins',coins);const miss=best-h;
   $('ovT').textContent=nb?'Nový rekord!':miss<best*.1?'Tak blízko! Chybělo '+miss.toLocaleString('cs-CZ')+' m':'Do rekordu chybělo '+miss.toLocaleString('cs-CZ')+' m';
   $('ovC').textContent='+'+runCoins+' mincí (celkem '+coins+')';$('ovH').textContent=h.toLocaleString('cs-CZ')+' m';$('ovB').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';
-  $('revive').classList.toggle('hide',revived);$('revive').textContent=premium?'Pokračovat (bez reklamy)':'Pokračovat za reklamu';$('over').classList.remove('hide')}
+  $('revive').classList.toggle('hide',revived);$('reviveC').classList.toggle('hide',revived);$('reviveC').disabled=coins<REV_C;$('reviveC').textContent=coins<REV_C?'Pokračovat za '+REV_C+' mincí (máš '+coins+')':'Pokračovat za '+REV_C+' mincí';$('revive').textContent=premium?'Pokračovat (bez reklamy)':'Pokračovat za reklamu';$('over').classList.remove('hide')}
 
 /* ---------- grafika (obrázky) ---------- */
 const RING={kr:220.7,krz:220.7,krp:220.7}; // poloměr středu obruče v obrázku (px z 512)
@@ -556,7 +559,9 @@ const showBest=()=>{$('bestM').textContent='Rekord: '+best.toLocaleString('cs-CZ
 function start(){audioInit();try{if(tiltOn&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}reset();S='aim';$('menu').classList.add('hide');$('over').classList.add('hide')}
 $('play').onclick=start;$('again').onclick=start;
 $('toMenu').onclick=()=>{reset();S='menu';showBest();$('over').classList.add('hide');$('menu').classList.remove('hide')};
-$('revive').onclick=()=>{$('over').classList.add('hide');let n=premium?1:3;if(!premium)$('ad').classList.remove('hide');$('adN').textContent=n;const iv=setInterval(()=>{n--;$('adN').textContent=n;if(n<=0){clearInterval(iv);$('ad').classList.add('hide');revived=true;S='flight';b.vy=950;b.y=Math.max(b.y,gnd()+1);for(const g of rings)if(!g.st&&g.y<b.y+300)g.st=2;say('Letíme dál!','#ffd23f',34)}},1000)};
+function doRevive(){revived=true;S='flight';b.vy=950;b.y=Math.max(b.y,gnd()+1);for(const g of rings)if(!g.st&&g.y<b.y+300)g.st=2;say('Letíme dál!','#ffd23f',34)}
+$('revive').onclick=()=>{$('over').classList.add('hide');let n=premium?1:3;if(!premium)$('ad').classList.remove('hide');$('adN').textContent=n;const iv=setInterval(()=>{n--;$('adN').textContent=n;if(n<=0){clearInterval(iv);$('ad').classList.add('hide');doRevive()}},1000)};
+$('reviveC').onclick=()=>{if(revived||coins<REV_C)return;coins-=REV_C;save('coins',coins);SFX.coin();$('over').classList.add('hide');doRevive()};
 $('snd').onclick=()=>{sound=!sound;save('snd',sound?'1':'0');$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.')};$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.');
 const tltTxt=()=>$('tlt').textContent='Náklon: '+(tiltOn?'zap.':'vyp.');tltTxt();
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
