@@ -69,7 +69,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">Mince: 0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 33</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 34</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -314,7 +314,7 @@ function updObj(o,dt){
     if(S==='flight'&&!(b.rk>0)&&Math.abs(dx)<(big?66:46)&&(Math.abs(dy)<(big?55:30)||cr)){o.got=.001;
       if(o.k==='coin'){runCoins++;SFX.coin();for(let i=0;i<5;i++)particle({x:o.x,y:o.y,vx:rnd(-90,90),vy:b.vy*.9+rnd(-90,90),k:'spark',c:'#ffe066',life:.4,max:.4})}
       else if(o.k==='rkt'){b.rk=RKT;b.bt=.7;b.sq=-.2;shake=.6;flash=.6;SFX.launch();SFX.hyper();banner={s:'RACHEJTLE! +50 000 m',life:2.4};for(let i=0;i<16;i++)particle({x:b.x+rnd(-10,10),y:b.y,vx:rnd(-60,60),vy:b.vy-rnd(300,700),k:'fire',life:.5,max:.5,s:rnd(5,10)})}
-      else{b.bub=Math.min(2,b.bub+1);SFX.coin();say(b.bub>1?'Bublina ×2!':'BUBLINA!','#8fe3ff',30);for(let i=0;i<10;i++)particle({x:o.x,y:o.y,vx:rnd(-120,120),vy:b.vy*.9+rnd(-120,120),k:'spark',c:'#bff1ff',life:.5,max:.5})}}
+      else{if(b.bub>=3){runCoins+=10;SFX.coin();say('Bublin máš dost: +10 mincí','#8fe3ff',26)}else{b.bub++;SFX.coin();say(b.bub>1?'Bublina ×'+b.bub+'!':'BUBLINA!','#8fe3ff',30)}for(let i=0;i<10;i++)particle({x:o.x,y:o.y,vx:rnd(-120,120),vy:b.vy*.9+rnd(-120,120),k:'spark',c:'#bff1ff',life:.5,max:.5})}}
     return}
   const dy=(o.y-b.y)*Z,dx=o.x-b.x;
   if(o.k==='gull'){o.x+=o.vx*dt;if(o.hit){o.rot+=dt*9;o.y+=o.vy*dt}
@@ -544,7 +544,7 @@ function draw(){
   drawBg();
   if(best>0&&S!=='menu'){const yy=sy(best/M+gnd());if(yy>-30&&yy<H+30){ctx.setLineDash([10,8]);ctx.strokeStyle='#ffe066';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffe066';ctx.font='800 15px "Baloo 2"';ctx.textAlign='right';ctx.fillText('Tvůj rekord',W-12,yy-8);ctx.textAlign='center'}}
   for(const o of objs)drawObj(o,false);for(const g of rings)ringArc(g,false);
-  drawVehicle(b.x,by0,veh,false);if(b.bub>0&&S!=='menu'){const s=1+.04*Math.sin(t*5);ctx.globalAlpha=.55;ctx.strokeStyle='#bff1ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,by0-4,56*s,0,7);ctx.stroke();if(b.bub>1){ctx.beginPath();ctx.arc(b.x,by0-4,64*s,0,7);ctx.stroke()}ctx.fillStyle='#8fe3ff22';ctx.beginPath();ctx.arc(b.x,by0-4,56*s,0,7);ctx.fill();ell(b.x-22,by0-36,9,5,'#fff');ctx.globalAlpha=1}for(const g of rings)ringArc(g,true);drawParts();for(const o of objs)drawObj(o,true);
+  drawVehicle(b.x,by0,veh,false);if(b.bub>0&&S!=='menu'){const s=1+.04*Math.sin(t*5);ctx.globalAlpha=.55;ctx.strokeStyle='#bff1ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,by0-4,56*s,0,7);ctx.stroke();for(let i=1;i<b.bub;i++){ctx.beginPath();ctx.arc(b.x,by0-4,(56+8*i)*s,0,7);ctx.stroke()}ctx.fillStyle='#8fe3ff22';ctx.beginPath();ctx.arc(b.x,by0-4,56*s,0,7);ctx.fill();ell(b.x-22,by0-36,9,5,'#fff');ctx.globalAlpha=1}for(const g of rings)ringArc(g,true);drawParts();for(const o of objs)drawObj(o,true);
   ctx.restore();drawHud();
 }
 let last=performance.now();
