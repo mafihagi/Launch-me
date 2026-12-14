@@ -74,7 +74,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 54</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 55</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <button id="pauseB" type="button" class="hide">❚❚ Pauza</button>
@@ -529,7 +529,10 @@ function ringArc(g,front){
 function drawFace(x,y,r,bare){
   ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();
   if(face)ctx.drawImage(face,x-r,y-r,r*2,r*2);
-  else{ctx.fillStyle='#bfe3ff';ctx.fillRect(x-r,y-r,2*r,2*r);ell(x,y+r*.3,r*.72,r*.78,'#ffcf9e');ctx.fillStyle='#6b3f1f';ctx.beginPath();ctx.arc(x,y+r*.25,r*.76,3.4,6.0);ctx.fill();ell(x-r*.26,y+r*.28,r*.09,r*.12,'#222');ell(x+r*.26,y+r*.28,r*.09,r*.12,'#222');ctx.strokeStyle='#a0522d';ctx.lineWidth=Math.max(1,r*.1);ctx.beginPath();ctx.arc(x,y+r*.45,r*.25,.3,2.8);ctx.stroke()}
+  else{const g=ctx.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r*1.05);g.addColorStop(0,'#bdf0ff');g.addColorStop(.45,'#4fb3e8');g.addColorStop(1,'#1d4f8f');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(x-r*.75,y+r*.05);ctx.lineTo(x-r*.05,y-r*.75);ctx.lineTo(x+r*.2,y-r*.55);ctx.lineTo(x-r*.5,y+r*.25);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(x-r*.35,y+r*.5);ctx.lineTo(x+r*.45,y-r*.3);ctx.lineTo(x+r*.55,y-r*.18);ctx.lineTo(x-r*.22,y+r*.62);ctx.fill();
+    ell(x+r*.45,y+r*.45,r*.09,r*.09,'rgba(255,255,255,.6)')}
   const g=ctx.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,'#ffffff80');g.addColorStop(.35,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();
   if(bare)return;ctx.strokeStyle='#7d8893';ctx.lineWidth=r*.3;ctx.beginPath();ctx.arc(x,y,r+r*.1,0,7);ctx.stroke();ctx.strokeStyle='#dfe6ec';ctx.lineWidth=r*.1;ctx.beginPath();ctx.arc(x,y,r+r*.1,3.6,5.1);ctx.stroke()}
 function flame(x,y,len,w,blue){if(len<2)return;const f=len*(1+Math.sin(t*40)*.08+Math.random()*.1),g=ctx.createLinearGradient(0,y,0,y+f);
