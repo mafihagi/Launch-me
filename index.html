@@ -37,6 +37,11 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .small{font-size:16px;max-width:310px;line-height:1.35;text-shadow:0 1px 3px #0008}
 .pill{font-size:13px;background:#0006;border-radius:99px;padding:3px 12px}
 #pauseB{position:absolute;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));font:700 15px 'Baloo 2',sans-serif;background:#0006;color:#fff;border:0;border-radius:99px;padding:8px 16px;min-height:40px;cursor:pointer;z-index:5}
+#vsel{position:absolute;left:0;right:0;top:60%;height:0;z-index:5;pointer-events:none}
+#vsel button{position:absolute;top:0;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#0006;color:#fff;font:800 30px/1 'Baloo 2',sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 4px 10px #0004}
+#vPrev{left:calc(50% - 130px)}#vNext{right:calc(50% - 130px)}
+#vName{position:absolute;left:50%;top:98px;transform:translateX(-50%);white-space:nowrap;font:700 16px 'Baloo 2',sans-serif;color:#fff;background:#0007;border-radius:99px;padding:3px 14px}
+#vName .lk2{color:#ffd23f}
 #snd,#tlt,#mus{position:absolute;right:10px;top:10px;font:600 13px 'Baloo 2',sans-serif;background:#0005;color:#fff;border:0;border-radius:99px;padding:6px 12px;min-height:32px;cursor:pointer;z-index:5}
 #ad{background:#111d;z-index:6}
 #facePrev{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #fff}
@@ -68,16 +73,17 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <p class="small">Švihni nahoru = start. <b>Ťukni</b>, když je okénko uprostřed kruhu. Nakláněním telefonu míříš (v aplikaci). 5 perfektních za sebou = <b>HYPER</b>. Červené kruhy neťukej!</p>
     <button class="btn" id="play" type="button">Hrát</button>
     <button class="btn alt" id="shopBtn" type="button">Obchod 🛒</button>
-    <div class="vrow" id="vrow"></div>
+    <div class="vrow hide" id="vrow"></div>
     <div class="row"><img id="facePrev" class="hide" alt="Tvůj obličej"><button class="btn alt" id="faceBtn" type="button">Moje fotka do okénka</button></div>
     <input type="file" id="faceIn" accept="image/*" class="hide">
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 56</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 57</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <button id="pauseB" type="button" class="hide">❚❚ Pauza</button>
+  <div id="vsel" class="hide"><button id="vPrev" type="button" aria-label="Předchozí vozidlo">‹</button><span id="vName"></span><button id="vNext" type="button" aria-label="Další vozidlo">›</button></div>
   <div class="ov hide" id="pause" style="background:#0009;z-index:7"><h2>Pauza</h2><button class="btn" id="pRes" type="button">Pokračovat</button><button class="btn alt" id="pMenu" type="button">Zpět do menu</button><span class="pill" id="pNote"></span></div>
   <div class="ov hide" id="over">
     <h2 id="ovT">Konec letu</h2>
@@ -301,7 +307,11 @@ let pts=[];
 function firstRingY(){ // první kruh až za ~1,5 s letu
   let y=b.y,v=b.vy,peak=y;for(let i=0;i<90&&v>0;i++){v-=decel(v,y)/60;y+=v/60;peak=y}
   return v>0?y:b.y+(peak-b.y)*.85}
-function launch(v){const v0=cl(v*1000,1700,3400),vy=v0*(1+.06*up.odpal);b.vy=vy;Z=zT(vy);if(lat!=null){lat0=lat;latSet=true}else latSet=false;nextRing=firstRingY();rings=[];b.up=true;b.sq=.25;S='flight';SFX.launch();if(veh==='wc')SFX.fart();
+function vLocked(id){const v=VEH.find(q=>q[0]===id);return !v||(!v[2]&&!premium)}
+function vName(){const v=VEH.find(q=>q[0]===veh);$('vName').innerHTML=v[1]+(vLocked(veh)?' <span class="lk2">🔒 prémium</span>':'')}
+function vStep(d){if(S!=='aim')return;let i=VEH.findIndex(q=>q[0]===veh);i=(i+d+VEH.length)%VEH.length;veh=VEH[i][0];if(!vLocked(veh))save('veh',veh);reset();vName();SFX.click()}
+function vFix(){if(vLocked(veh)){veh=load('veh')||'rocket';if(vLocked(veh))veh='rocket';reset()}}
+function launch(v){if(vLocked(veh)){say('Tohle vozidlo je v prémiu','#ffd23f',26);return}const v0=cl(v*1000,1700,3400),vy=v0*(1+.06*up.odpal);b.vy=vy;Z=zT(vy);if(lat!=null){lat0=lat;latSet=true}else latSet=false;nextRing=firstRingY();rings=[];b.up=true;b.sq=.25;S='flight';SFX.launch();if(veh==='wc')SFX.fart();
   say('Síla '+Math.round((v0-1700)/17)+' %','#ffd23f',34);for(let i=0;i<14;i++)particle({x:b.x+rnd(-30,30),y:b.y,vx:rnd(-120,120),vy:rnd(-50,150),k:'dust',life:.8,max:.8})}
 let frameT=performance.now();
 function judge(ts){ // snímek polohy v okamžiku dotyku (mezi snímky) minus zpoždění displeje
@@ -343,7 +353,7 @@ let lat=null,lat0=0,latSet=false,tiltOn=load('tilt')==='1';
 addEventListener('deviceorientation',e=>{if(!tiltOn||e.beta==null||e.gamma==null)return;const B=e.beta*Math.PI/180,G=e.gamma*Math.PI/180;lat=Math.sin(G)*Math.cos(B);if(tiltX==null)tiltX=0;if(!latSet&&S==='flight'){lat0=lat;latSet=true}}); // náklon (v aplikaci; v náhledu bývá zablokovaný)
 cv.addEventListener('pointerup',e=>{if(S!=='aim'){endPtr(e);return}if(!pts.length)return;pts.push([e.clientY,performance.now()]);const now=performance.now();let rec=pts.filter(p=>now-p[1]<110);if(rec.length<2)rec=pts.slice(-2);
   const a=rec[0],z=rec[rec.length-1],v=(a[0]-z[0])/Math.max(14,z[1]-a[1]);pts=[];if(v>.35)launch(v);else say('Švihni rychleji!','#fff',26)});
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'&&!paused){e.preventDefault();audioInit();if(S==='aim')launch(3.2);else tap()}});
+addEventListener('keydown',e=>{keys[e.code]=1;if(S==='aim'&&!paused&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){vStep(e.code==='ArrowLeft'?-1:1);return}if(e.code==='Space'&&!paused){e.preventDefault();audioInit();if(S==='aim')launch(3.2);else tap()}});
 
 /* ---------- aktualizace ---------- */
 function update(dt){
@@ -372,7 +382,7 @@ function update(dt){
     const zi=zoneAt(zOf(b.y));if(zi>zoneI){zoneI=zi;banner={s:ZONES[zi][1],life:2.4};SFX.zone();if(zi>=5)setMus('space')}
     const fire=b.y>FIRE0&&b.y<FIRE1&&b.vy>500?cl((b.vy-500)/700,.3,1):0;
     if(fire&&!fireOn){fireOn=true;SFX.fire();say('Horkóóó!','#ffb347',32)}
-    if(fire){b.soot=Math.min(1,b.soot+dt*.25);for(let i=0;i<3;i++){const a=rnd(-2.6,-.5);particle({x:b.x+Math.cos(a)*R,y:b.y+(-Math.sin(a))*R*1.1/Z*.6,vx:Math.cos(a)*40,vy:b.vy-rnd(300,600),k:'fire',life:.45,max:.45,s:rnd(4,10)*fire})}}
+    if(fire){b.soot=Math.min(1,b.soot+dt*.25);const vt=vTop(veh),vw=vWid(veh);for(let i=0;i<3;i++){const a=rnd(-2.6,-.5);particle({x:b.x+Math.cos(a)*vw*.5,y:b.y+(-vt+4-Math.sin(a)*-8)/Z,vx:Math.cos(a)*40,vy:b.vy-rnd(300,600),k:'fire',life:.45,max:.45,s:rnd(4,10)*fire})}}
     else b.soot=Math.max(0,b.soot-dt*.05);
     addRings();addObjs();
   }else if(S==='aim'){b.x+=(W/2-b.x)*.2;by0=IMG.start&&IMG.start.ok?Math.max(H*.74,H-194*W/IMG.start.naturalWidth+6-gnd()*.6):H*.74;}
@@ -438,6 +448,8 @@ const IMG={},RK={wx:142.9/286,wy:243.4/512,wr:63.6/512,nz:474/512}; // okénko a
 for(const[k,f]of[['rk','assets/raketa.png?v=23'],['start','assets/bg_start.jpg?v=23'],['ufo','assets/ufo.png?v=39'],['logo','assets/logo.png?v=36'],['rkb','assets/raketa_telo.png?v=45'],['bmr','assets/blesk_mrak.png?v=45'],['rct','assets/racek_telo.png?v=47'],['rck1','assets/racek_kr1.png?v=47'],['rck2','assets/racek_kr2.png?v=47'],['bbl','assets/blesk_blesk.png?v=45'],['rkw','assets/raketa_okno.png?v=45'],['krava','assets/krava.png?v=39'],['alien','assets/alien.png?v=53'],['vwc','assets/veh_wc.png?v=53'],['vauto','assets/veh_auto.png?v=53'],['vbalon','assets/veh_balon.png?v=53'],['vastro','assets/veh_astro.png?v=53'],['vvana','assets/veh_vana2.png?v=56'],['vvlasy','assets/veh_vana2_vlasy.png?v=56'],['stanice','assets/stanice.png?v=53'],['kometa','assets/kometa.png?v=53'],['meteorit','assets/meteorit.png?v=53'],['satelit','assets/satelit.png?v=39'],['meteo','assets/meteo.png?v=52'],['blesk','assets/blesk.png?v=39'],['bublina','assets/bublina.png?v=52'],['racek','assets/racek.png?v=39'],['racek2','assets/racek2.png?v=39'],['mrak_1','assets/mrak_1.png?v=53'],['mrak_2','assets/mrak_2.png?v=53'],['mrak_3','assets/mrak_3.png?v=53'],['mrak_4','assets/mrak_4.png?v=53'],['planeta_3','assets/planeta_3.png?v=39'],['planeta_4','assets/planeta_4.png?v=39'],['mlhovina_1','assets/mlhovina_1.png?v=39'],['mlhovina_2','assets/mlhovina_2.png?v=39'],['letadlo','assets/letadlo.png?v=41'],['astronaut','assets/astronaut.png?v=41'],['mince','assets/mince.png?v=41'],['planeta_zorg','assets/planeta_zorg.png?v=41'],['planeta_2','assets/planeta_2.png?v=41'],['planeta_1','assets/planeta_1.png?v=41'],['kr','assets/kruh.png?v=29'],['krz','assets/kruh_zlaty.png?v=29'],['krp','assets/kruh_past.png?v=29'],['rkt','assets/raketka.png?v=29']]){const i=new Image();i.onload=()=>{i.ok=1;if(k.startsWith('kr')){try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);const d=q.getImageData(0,0,c.width,c.height),p=d.data;for(let j=0;j<p.length;j+=4){const l=p[j]*.3+p[j+1]*.59+p[j+2]*.11;p[j]=p[j+1]=p[j+2]=l}q.putImageData(d,0,0);i.gray=c}catch(_){}}if(k==='start'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='destination-out';const g=q.createLinearGradient(0,0,0,c.height*.42);g.addColorStop(0,'#000');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,c.width,c.height*.42);i.fade=c}if(k==='rk'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2a1a10';q.fillRect(0,0,c.width,c.height);i.soot=c;try{vrow()}catch(_){}}};i.src=f;IMG[k]=i}
 const rollC=document.createElement('canvas');
 function flameC(x,y,len,w,c0,c1,c2){if(len<2)return;const f=len*(1+Math.sin(t*40)*.08+Math.random()*.1),g=ctx.createLinearGradient(0,y,0,y+f);g.addColorStop(0,c0);g.addColorStop(.35,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.9,y+f*.5,x,y+f);ctx.quadraticCurveTo(x+w*.9,y+f*.5,x+w,y);ctx.fill()}
+function vTop(k){const v=VS[k];if(v&&IMG[v.im]&&IMG[v.im].ok)return 52-v.h;if(k==='rocket'&&IMG.rk&&IMG.rk.ok)return 52-136;return -BOX[k][1]*1.3}
+function vWid(k){const v=VS[k];if(v&&IMG[v.im]&&IMG[v.im].ok)return v.h*IMG[v.im].naturalWidth/IMG[v.im].naturalHeight;if(k==='rocket'&&IMG.rk&&IMG.rk.ok)return 136*IMG.rk.naturalWidth/IMG.rk.naturalHeight;return BOX[k][0]*2}
 function vehSprite(x,y,k,pv,pw,fly){const v=VS[k],im=IMG[v.im],h=v.h,w=h*im.naturalWidth/im.naturalHeight,L=x-w/2,T=y+52-h;
   ctx.save();if(!pv){ctx.translate(x,y);ctx.rotate(Math.sin(t*(k==='balloon'?1.6:2.4))*(k==='balloon'?.05:.03));ctx.translate(-x,-y)}
   const blue=!pv&&b.fever>0;
@@ -545,7 +557,7 @@ function flame(x,y,len,w,blue){if(len<2)return;const f=len*(1+Math.sin(t*40)*.08
 function drawVehicle(x,y,k,pv){
   const fly=!pv&&S==='flight'&&b.vy>0,pw=pv?.45:fly?cl(b.vy/1500,.2,1)+b.bt:(S==='aim'?.06:0);
   const st=pv?0:Math.max(-.15,b.sq),[bw,bh]=BOX[k];
-  if(!pv&&fireOn&&b.y>FIRE0&&b.y<FIRE1&&b.vy>500){const fg=ctx.createRadialGradient(x,y-bh*.5,bw*.4,x,y-bh*.2,bh*1.8);fg.addColorStop(0,'#fff3b0cc');fg.addColorStop(.4,'#ff9a3caa');fg.addColorStop(1,'#ff3d0000');ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(x,y-bh*.3,bw*2.2,bh*1.9,0,0,7);ctx.fill()}
+  if(!pv&&fireOn&&b.y>FIRE0&&b.y<FIRE1&&b.vy>500){const ty=y+vTop(k)+8,vw=vWid(k),fg=ctx.createRadialGradient(x,ty+6,vw*.2,x,ty,vw*1.1);fg.addColorStop(0,'#fff3b0dd');fg.addColorStop(.4,'#ff9a3caa');fg.addColorStop(1,'#ff3d0000');ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(x,ty-vw*.1,vw*.95,vw*.75,0,Math.PI,2*Math.PI);ctx.ellipse(x,ty-vw*.1,vw*.95,vw*.22,0,0,Math.PI);ctx.fill()}
   ctx.save();ctx.translate(x,y);ctx.scale(1-st*.4,1+st);ctx.translate(-x,-y);
   if(VS[k]&&IMG[VS[k].im]&&IMG[VS[k].im].ok)vehSprite(x,y,k,pv,pw,fly);
   else if(k==='rocket'&&IMG.rk&&IMG.rk.ok)rocketSprite(x,y,pv,pw);
@@ -599,7 +611,7 @@ function drawVehicle(x,y,k,pv){
     ctx.beginPath();ctx.moveTo(x-40,y-5);ctx.lineTo(x+40,y-5);ctx.quadraticCurveTo(x+38,y+24,x+20,y+24);ctx.lineTo(x-20,y+24);ctx.quadraticCurveTo(x-38,y+24,x-40,y-5);ctx.fill();
     ctx.fillStyle='#e8eef2';ctx.fillRect(x-43,y-8,86,6);ell(x-24,y+26,5,4,'#d4a017');ell(x+24,y+26,5,4,'#d4a017');
   }
-  if(!pv&&b.soot>0)for(const[ox,oy,r]of[[-.4,-.5,.5],[.3,-.2,.55],[-.1,.3,.5],[.4,.5,.4]])ell(x+ox*bw,y+oy*bh,r*bw,r*bh*.6,`rgba(35,25,25,${b.soot*.45})`);
+  if(!pv&&b.soot>0&&!(VS[k]&&IMG[VS[k].im]&&IMG[VS[k].im].ok))for(const[ox,oy,r]of[[-.4,-.5,.5],[.3,-.2,.55],[-.1,.3,.5],[.4,.5,.4]])ell(x+ox*bw,y+oy*bh,r*bw,r*bh*.6,`rgba(35,25,25,${b.soot*.45})`);
   ctx.restore();
   if(!pv&&b.zap>0){ctx.strokeStyle='#fff59d';ctx.lineWidth=2;for(let i=0;i<5;i++){const a=Math.random()*6.28;ctx.beginPath();let px=x+Math.cos(a)*bw,py=y+Math.sin(a)*bh;ctx.moveTo(px,py);for(let j=0;j<3;j++){px+=Math.cos(a)*9+rnd(-6,6);py+=Math.sin(a)*9+rnd(-6,6);ctx.lineTo(px,py)}ctx.stroke()}}
 }
@@ -692,17 +704,18 @@ function draw(){
   ctx.restore();drawHud();
 }
 let last=performance.now();
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;frameT=performance.now();audioTick();$('pauseB').classList.toggle('hide',!(S==='aim'||S==='flight')||paused);if(!paused)update(S==='flight'?dt*SPD*(b.fever>0?1.2:1):dt);draw();requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;frameT=performance.now();audioTick();$('pauseB').classList.toggle('hide',!(S==='aim'||S==='flight')||paused);$('vsel').classList.toggle('hide',S!=='aim'||paused);if(S==='aim')$('vsel').style.top=(by0-46)+'px';if(!paused)update(S==='flight'?dt*SPD*(b.fever>0?1.2:1):dt);draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ---------- menu, reklama, obličej ---------- */
 const CI='<img class="ci" src="assets/mince.png?v=41" alt="mincí">';
 const showBest=()=>{$('bestM').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';$('coinM').innerHTML=CI+coins};showBest();
-function start(){audioInit();setMus('fly');try{if(tiltOn&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}reset();S='aim';$('menu').classList.add('hide');$('over').classList.add('hide')}
+function start(){audioInit();setMus('fly');try{if(tiltOn&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}reset();S='aim';vName();$('menu').classList.add('hide');$('over').classList.add('hide')}
 $('play').onclick=start;$('again').onclick=start;
+$('vPrev').onclick=()=>vStep(-1);$('vNext').onclick=()=>vStep(1);
 $('pauseB').onclick=()=>{paused=true;$('pNote').textContent=S==='flight'&&runCoins>0?'Mince z letu ti zůstanou ('+runCoins+')':'Vyber jiné vozidlo nebo nakup v obchodě';$('pause').classList.remove('hide')};
 $('pRes').onclick=()=>{paused=false;last=performance.now();$('pause').classList.add('hide')};
-$('pMenu').onclick=()=>{if(runCoins>runSaved){coins+=runCoins-runSaved;runSaved=runCoins;save('coins',coins)}paused=false;$('pause').classList.add('hide');reset();S='menu';setMus('menu');showBest();$('over').classList.add('hide');$('menu').classList.remove('hide')};
+$('pMenu').onclick=()=>{vFix();if(runCoins>runSaved){coins+=runCoins-runSaved;runSaved=runCoins;save('coins',coins)}paused=false;$('pause').classList.add('hide');reset();S='menu';setMus('menu');showBest();$('over').classList.add('hide');$('menu').classList.remove('hide')};
 $('toMenu').onclick=()=>{reset();S='menu';setMus('menu');showBest();$('over').classList.add('hide');$('menu').classList.remove('hide')};
 function doRevive(){revived=true;S='flight';setMus(zoneI>=5?'space':'fly');b.y=Math.max(b.y,gnd()+1);for(const g of rings)if(!g.st&&g.y<b.y+300)g.st=2;
   addRings();const up2=rings.filter(g=>!g.st&&g.k!=='red'&&g.y>aimY()),ny=(up2[1]||up2[0]||{y:nextRing}).y; // plná nádrž: dolet aspoň na dva další kruhy
@@ -734,7 +747,7 @@ $('faceBtn').onclick=()=>{if(!premium){note('Vlastní fotka je v prémiové verz
 $('faceIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2*.7,s,s,0,0,256,256);face=c;$('facePrev').src=c.toDataURL('image/jpeg',.8);$('facePrev').classList.remove('hide');URL.revokeObjectURL(img.src);prem()};img.src=URL.createObjectURL(f)};
 
 document.fonts&&document.fonts.ready.then(prem);prem();
-window.__G={SPD,set ctrl(v){ctrlX=v},get runCoins(){return runCoins},aimY,win,get Z(){return Z},get b(){return b},get objs(){return objs},get rings(){return rings},get S(){return S},tap,launch,start,SFX,setMus,audioInit,get AC(){return AC},get musStep(){return musStep},get musMode(){return musMode},get WND(){return WND},get deco(){return deco},setFace(c){face=c},setVeh(v){veh=v}};
+window.__G={SPD,set ctrl(v){ctrlX=v},get runCoins(){return runCoins},aimY,win,get Z(){return Z},get b(){return b},get objs(){return objs},get rings(){return rings},get S(){return S},tap,launch,start,SFX,setMus,audioInit,get AC(){return AC},get musStep(){return musStep},get musMode(){return musMode},get WND(){return WND},get deco(){return deco},get FIRE0(){return FIRE0},setFace(c){face=c},setVeh(v){veh=v}};
 }
 </script>
 </body></html>
