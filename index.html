@@ -213,7 +213,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
     <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 67</div>
+    <div style="font-size:12px;opacity:.7">verze 68</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -958,8 +958,8 @@ $('fedNew').onclick=()=>$('faceIn').click();
 $('faceBtn').onclick=()=>{if(fedImg)fedOpen();else $('faceIn').click()};
 let setFrom='menu';function openSet(from){setFrom=from;$(from).classList.add('hide');$('set').classList.remove('hide')}
 function mapRender(){const L=$('wlist');L.innerHTML='';WORLDS.forEach((w,i)=>{const op=i<WREADY&&wOpen(i),soon=i>=WREADY,e=document.createElement('button');e.type='button';e.className='wrow'+(op?'':' lk')+(i===wsel?' sel':'');
-  const nm=soon&&!wOpen(i)?'???':w[0],st=i===wsel?'Startuješ tady':op?'Ťukni a startuj tady':soon?'Už brzy':'Doleť na '+w[1].toLocaleString('cs-CZ')+' m';
-  e.innerHTML='<span class="pl" style="background:radial-gradient(circle at 35% 30%,'+w[2]+','+w[3]+' 75%)"></span><span class="tx">'+(i+1)+'. '+nm+'<small>'+(op||!soon?'':'🔒 ')+st+'</small></span>';
+  const nm=soon&&!wOpen(i)?'???':w[0],mm=w[1].toLocaleString('cs-CZ')+' m',st=i===wsel?'Startuješ tady'+(i?' · '+mm:''):op?'Ťukni a startuj tady'+(i?' · '+mm:''):'Doleť na <b>'+mm+'</b>'+(soon?'<br>Už brzy':'');
+  e.innerHTML='<span class="pl" style="background:radial-gradient(circle at 35% 30%,'+w[2]+','+w[3]+' 75%)"></span><span class="tx">'+(i+1)+'. '+nm+'<small>'+(op?'':'🔒 ')+st+'</small></span>';
   e.onclick=()=>{if(!op)return;wsel=i;save('wsel',i);SFX.click();reset();mapRender();mapLbl()};L.appendChild(e)})}
 function mapLbl(){$('mapLbl').textContent=wsel>0?WORLDS[wsel][0].split(' ')[0]:'Světy'}mapLbl();
 $('mapBtn').onclick=()=>{mapRender();$('menu').classList.add('hide');$('map').classList.remove('hide');SFX.click();const e=document.querySelector('.wrow.sel');if(e)e.scrollIntoView({block:'center'})};
