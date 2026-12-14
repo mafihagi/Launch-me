@@ -73,7 +73,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 49</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 50</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="over">
@@ -144,7 +144,7 @@ function audioInit(){
       REV=AC.createConvolver();REV.buffer=ir;const rg=AC.createGain();rg.gain.value=.5;REV.connect(rg).connect(MG);
       // vítr / proud vzduchu během letu
       const ws=AC.createBufferSource(),wf=AC.createBiquadFilter(),wg=AC.createGain(),rf=AC.createBiquadFilter(),rg2=AC.createGain(),rs=AC.createBufferSource();
-      ws.buffer=NZB;ws.loop=true;wf.type='bandpass';wf.Q.value=.8;wf.frequency.value=500;wg.gain.value=0;ws.connect(wf).connect(wg).connect(FXB);ws.start();
+      ws.buffer=NZB;ws.loop=true;wf.type='bandpass';wf.Q.value=1.6;wf.frequency.value=500;wg.gain.value=0;ws.connect(wf).connect(wg).connect(FXB);ws.start();
       rs.buffer=NZB;rs.loop=true;rs.playbackRate.value=.7;rf.type='lowpass';rf.frequency.value=160;rg2.gain.value=0;rs.connect(rf).connect(rg2).connect(FXB);rs.start();
       WND={f:wf,g:wg,rg:rg2};
       document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})});
@@ -155,7 +155,7 @@ function setSound(on){sound=on;if(MG)MG.gain.setTargetAtTime(on?1:0,AC.currentTi
 function setMusic(on){music=on;if(MUSB)MUSB.gain.setTargetAtTime(on?.3:0,AC.currentTime,.1)}
 function setMus(m){musMode=m}
 function audioTick(){if(!WND)return;const fl=S==='flight',v=fl&&b?Math.max(0,b.vy):0,t0=AC.currentTime,k=Math.min(1,v/4000);
-  WND.g.gain.setTargetAtTime(fl?.04+k*.16:0,t0,.15);WND.f.frequency.setTargetAtTime(300+k*1500,t0,.2);WND.rg.gain.setTargetAtTime(fl&&(b.rk>0||b.bt>0)?.5:0,t0,.08)}
+  WND.g.gain.setTargetAtTime(fl?.012+k*.035:0,t0,.25);WND.f.frequency.setTargetAtTime(900+k*1800,t0,.3);WND.rg.gain.setTargetAtTime(0,t0,.08)}
 function voice(f,d,type,v,f2,dl,o={}){if(!AC||!sound)return;const t0=AC.currentTime+(dl||0),os=AC.createOscillator(),g=AC.createGain(),at=o.at||.006;
   os.type=type;os.frequency.setValueAtTime(f,t0);if(f2)os.frequency.exponentialRampToValueAtTime(f2,t0+(o.gl||d));if(o.det)os.detune.value=o.det;
   if(o.vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.vib;lg.gain.value=o.vd||f*.03;l.connect(lg).connect(os.frequency);l.start(t0);l.stop(t0+d+.1)}
@@ -170,9 +170,10 @@ function nz(d,v=.2,f=800,dl=0,o={}){if(!AC||!sound)return;const t0=AC.currentTim
 const noise=nz,mtf=m=>440*Math.pow(2,(m-69)/12),PENT=[0,2,4,7,9];
 function bell(f,d,v,dl=0){tone(f,d,'sine',v,0,dl,{rv:.35});tone(f*2.01,d*.6,'sine',v*.35,0,dl,{rv:.35});tone(f*3.02,d*.3,'triangle',v*.12,0,dl)}
 const SFX={
-  launch(){nz(.9,.32,300,0,{ty:'bandpass',f2:3200,q:.7,at:.04});nz(1.1,.35,140,0,{pr:.6,at:.02});tone(110,.7,'sine',.22,520,0,{gl:.6,rv:0});tone(220,.5,'triangle',.06,900,.05)},
+  launch(){nz(.42,.16,700,0,{ty:'bandpass',f2:4200,q:2.2,at:.12,rv:.15});nz(.3,.06,2500,.1,{ty:'bandpass',f2:900,q:3,at:.06})},
+  swish(){nz(.28,.09,900,0,{ty:'bandpass',f2:3800,q:2.5,at:.08,rv:.1})},
   ring(q,c=0){const i=Math.min(c,14),st=[0,0,2,4][q]+i,m=72+12*Math.floor(st/5)+PENT[st%5],f=mtf(m);
-    bell(f,.45,.2);if(q>=2)bell(f*1.5,.4,.1,.06);if(q===3){bell(f*2,.6,.09,.12);nz(.35,.05,6000,.05,{ty:'highpass',rv:.4})}
+    bell(f,.45,.2);SFX.swish();if(q>=2)bell(f*1.5,.4,.1,.06);if(q===3){bell(f*2,.6,.09,.12);nz(.35,.05,6000,.05,{ty:'highpass',rv:.4})}
     nz(.12,.08,2000,0,{ty:'bandpass',f2:5000,q:1.5})},
   miss(){tone(190,.25,'sine',.25,85,0,{rv:0});tone(140,.18,'square',.05,70,0,{lp:600})},
   kiki(){[[520,820],[820,640],[640,920],[920,560]].forEach((p,i)=>tone(p[0],i<3?.13:.5,'sawtooth',.09,p[1],i*.13,{lp:2600,vib:i===3?18:0,vd:40}))},
