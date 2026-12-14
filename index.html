@@ -57,7 +57,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .urow{display:flex;align-items:center;gap:10px;background:#ffffff14;border:2px solid #ffffff22;border-radius:18px;padding:10px 12px;text-align:left}
 .urow .ic{font-size:30px;width:40px;text-align:center;flex:none}
 .urow .tx{flex:1;min-width:0}.urow b{font-size:17px;display:block;line-height:1.1}.urow small{font-size:12.5px;opacity:.8;display:block;line-height:1.2}
-.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:7px;border-radius:4px;background:#ffffff30}.pips i.on{background:#ffd23f}
+.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:7px;border-radius:4px;background:#ffffff30}.pips i.on{background:#ffd23f}.pips i.pd{background:#7cf27c;box-shadow:0 0 6px #7cf27c}
 .ubuy{font:800 15px 'Baloo 2',sans-serif;border:0;border-radius:999px;padding:6px 12px;min-height:44px;min-width:78px;background:#ffd23f;color:#3b2500;box-shadow:0 4px 0 #c99a00;cursor:pointer;flex:none}
 .ubuy:disabled{background:#ffffff30;color:#fff9;box-shadow:none;cursor:default}
 .ubuy:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
@@ -79,7 +79,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odemknout prémium (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 57</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 58</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <button id="pauseB" type="button" class="hide">❚❚ Pauza</button>
@@ -101,7 +101,8 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div class="coinbig" id="shopC">0</div>
     <p class="small" style="margin:0">Mince sbíráš v letu: v kruzích, v řadách mincí bokem i za racka a satelit. Vylepšení platí navždy.</p>
     <div class="ulist" id="ulist"></div>
-    <button class="btn" id="shopBack" type="button">Zpět</button>
+    <button class="btn" id="shopBack" type="button">Potvrdit</button>
+    <button class="btn alt" id="shopCancel" type="button">Zrušit</button>
     <button class="btn alt" id="shopReset" type="button" style="font-size:14px;min-height:40px">Vrátit všechny nákupy (zkušebně)</button>
   </div>
   <div class="ov hide" id="ad">
@@ -238,9 +239,9 @@ let premium=load('prem')==='1',veh=load('veh')||'rocket';if(!premium||!BOX[veh])
 const gnd=()=>(BOX[veh][1]+2)/.6;
 const AIM={rocket:-8,astro:-30,balloon:-24,car:0,tub:23,wc:-38}; // kde je okénko vůči středu vozidla (px)
 const aimY=()=>b.y-AIM[veh]/Z;
-let paused=false,stnY=0,logoOff=null,deco=[],decoD=0,bgS=0,S='menu',b,rings,objs,parts,texts,nextRing,nextObj,zoneI,banner,shake,flash,combo,revived,t=0,by0,face=null,best=+(load('best')||0),fireOn=false,dogBark=0,coins=+(load('coins')||0),runCoins=0,runSaved=0,recordSaid=false,ctrlX=180,tiltX=null;
+let ufoDone=0,pend={},paused=false,stnY=0,logoOff=null,deco=[],decoD=0,bgS=0,S='menu',b,rings,objs,parts,texts,nextRing,nextObj,zoneI,banner,shake,flash,combo,revived,t=0,by0,face=null,best=+(load('best')||0),fireOn=false,dogBark=0,coins=+(load('coins')||0),runCoins=0,runSaved=0,recordSaid=false,ctrlX=180,tiltX=null;
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rnd(.6,2),p:rnd(.02,.08)}));
-function reset(){b={x:W/2,y:gnd(),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=up.bub;b.rk=0;deco=[];decoD=0;stnY=0;bgS=0;b.gaps=0;b.seenR=0;b.seenB=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=950;nextObj=900;zoneI=0;banner=null;shake=0;flash=0;combo=0;revived=false;by0=H*.74;fireOn=false}
+function reset(){b={x:W/2,y:gnd(),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=up.bub;b.rk=0;deco=[];decoD=0;stnY=0;ufoDone=0;bgS=0;b.gaps=0;b.seenR=0;b.seenB=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=950;nextObj=900;zoneI=0;banner=null;shake=0;flash=0;combo=0;revived=false;by0=H*.74;fireOn=false}
 reset();
 const sy=(y,p=1)=>by0-(y-b.y)*Z*p;
 const spr=(k,w,ox=.5,oy=.5)=>{const im=IMG[k];if(!im||!im.ok)return false;const h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,-w*ox,-h*oy,w,h);return true}; // obrázek se středem v (0,0)
@@ -295,7 +296,7 @@ function addObjs(){
     if(z>=5){ // vesmír: meteority, občas vesmírná stanice
       if(Math.random()<.32){const n=1+(Math.random()*3|0),sd=Math.random()<.5?-1:1;for(let i=0;i<n;i++)objs.push({k:'met',y:y+i*rnd(120,220)/Z,x:sd<0?-50-i*60:W+50+i*60,vx:-sd*rnd(150,240),r:rnd(16,26),rot:rnd(0,6),vr:rnd(-3,3),hit:0})}
       if(y>stnY&&Math.random()<.18){stnY=y+yOf(30000)-yOf(26000);objs.push({k:'stn',y,x:W/2+rnd(-30,30),done:0})}}
-    if(z===6&&Math.random()<.5)objs.push({k:'ufo',y,x:Math.random()<.5?-80:W+80,st:0,tt:0});
+    if(z===6&&!ufoDone&&Math.random()<.5&&(ufoDone=1))objs.push({k:'ufo',y,x:Math.random()<.5?-80:W+80,st:0,tt:0});
     if(z===7&&Math.random()<.5)objs.push({k:'alien',y,x:Math.random()<.5?W*.15:W*.85,said:0});
     nextObj+=rnd(1.1,2)*H/zT(Math.max(b.vy,1500)); // objekty podle velikosti obrazovky
   }
@@ -730,13 +731,16 @@ const tltTxt=()=>$('tlt').textContent='Náklon: '+(tiltOn?'zap.':'vyp.');tltTxt(
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
 let shopFrom='menu';
-function shop(){$('shopC').innerHTML=CI+coins;$('ulist').innerHTML=UPG.map(([k,ic,n,d,pr])=>{const L=up[k],max=L>=pr.length,c=pr[L];
-  return `<div class="urow"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small><div class="pips">${pr.map((_,i)=>`<i class="${i<L?'on':''}"></i>`).join('')}</div></div><button class="ubuy" type="button" data-k="${k}" ${max||coins<c?'disabled':''}>${max?'Max':CI+c}</button></div>`}).join('');
-  for(const el of $('ulist').querySelectorAll('.ubuy'))el.onclick=()=>{const u=UPG.find(q=>q[0]===el.dataset.k),c=u[4][up[u[0]]];if(c==null||coins<c)return;coins-=c;save('coins',coins);up[u[0]]++;save('up_'+u[0],up[u[0]]);audioInit();SFX.buy();shop();showBest()}}
-function openShop(from){shopFrom=from;$(from).classList.add('hide');shop();$('shop').classList.remove('hide')}
+function pendCost(){let c=0;for(const u of UPG)for(let i=0;i<(pend[u[0]]||0);i++)c+=u[4][up[u[0]]+i];return c}
+function shop(){const pc=pendCost(),av=coins-pc;$('shopC').innerHTML=CI+av+(pc?' <small style="font-size:.5em;opacity:.8">(−'+pc+')</small>':'');$('shopBack').innerHTML=pc?'Potvrdit nákup · '+CI+pc:'Potvrdit';$('ulist').innerHTML=UPG.map(([k,ic,n,d,pr])=>{const L0=up[k],L=L0+(pend[k]||0),max=L>=pr.length,c=pr[L];
+  return `<div class="urow"><div class="ic">${ic}</div><div class="tx"><b>${n}</b><small>${d}</small><div class="pips">${pr.map((_,i)=>`<i class="${i<L0?'on':i<L?'pd':''}"></i>`).join('')}</div></div><button class="ubuy" type="button" data-k="${k}" ${max||av<c?'disabled':''}>${max?'Max':CI+c}</button></div>`}).join('');
+  for(const el of $('ulist').querySelectorAll('.ubuy'))el.onclick=()=>{const k=el.dataset.k,u=UPG.find(q=>q[0]===k),c=u[4][up[k]+(pend[k]||0)];if(c==null||coins-pendCost()<c)return;pend[k]=(pend[k]||0)+1;audioInit();SFX.coin();shop()}}
+function openShop(from){shopFrom=from;pend={};$(from).classList.add('hide');shop();$('shop').classList.remove('hide')}
 $('shopBtn').onclick=()=>openShop('menu');$('shopBtn2').onclick=()=>openShop('over');
-$('shopReset').onclick=()=>{let back=0;for(const u of UPG){for(let i=0;i<up[u[0]];i++)back+=u[4][i];up[u[0]]=0;save('up_'+u[0],0)}coins+=back;save('coins',coins);shop();showBest();reset();$('shopReset').textContent=back?'Vráceno '+back+' mincí':'Nic k vrácení'};
-$('shopBack').onclick=()=>{$('shop').classList.add('hide');$(shopFrom).classList.remove('hide')};
+$('shopReset').onclick=()=>{pend={};let back=0;for(const u of UPG){for(let i=0;i<up[u[0]];i++)back+=u[4][i];up[u[0]]=0;save('up_'+u[0],0)}coins+=back;save('coins',coins);shop();showBest();reset();$('shopReset').textContent=back?'Vráceno '+back+' mincí':'Nic k vrácení'};
+function closeShop(){pend={};$('shop').classList.add('hide');$(shopFrom).classList.remove('hide')}
+$('shopBack').onclick=()=>{const pc=pendCost();if(pc){coins-=pc;save('coins',coins);for(const k in pend){up[k]+=pend[k];save('up_'+k,up[k])}SFX.buy();showBest()}closeShop()};
+$('shopCancel').onclick=()=>closeShop();
 function vrow(){const real=ctx;$('vrow').innerHTML=VEH.map(([id,n,free])=>`<button type="button" class="vc${id===veh?' on':''}" data-v="${id}"><canvas width="120" height="152"></canvas>${n}${!free&&!premium?'<span class="lk">Prémium</span>':''}</button>`).join('');
   for(const el of $('vrow').querySelectorAll('.vc')){const c=el.querySelector('canvas');ctx=c.getContext('2d');const vs=VS[el.dataset.v],sv=vs&&IMG[vs.im]&&IMG[vs.im].ok,k=sv?vs.pv:{rocket:.5,astro:.68,balloon:.72,car:.68,tub:.64,wc:.6}[el.dataset.v];ctx.scale(2,2);ctx.translate(30,el.dataset.v==='rocket'||sv?36:40);ctx.scale(k,k);drawVehicle(0,0,el.dataset.v,true);
     el.onclick=()=>{const v=VEH.find(q=>q[0]===el.dataset.v);if(!v[2]&&!premium){note(v[1]+' je v prémiové verzi');return}veh=v[0];save('veh',veh);note('');reset();vrow()}}
