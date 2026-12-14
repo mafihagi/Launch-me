@@ -48,7 +48,10 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 #vBuy small{font-size:12px}
 #snd,#tlt,#mus{position:absolute;right:10px;top:10px;font:600 13px 'Baloo 2',sans-serif;background:#0005;color:#fff;border:0;border-radius:99px;padding:6px 12px;min-height:32px;cursor:pointer;z-index:5}
 #ad{background:#111d;z-index:6}
-#facePrev{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #fff}
+#fed{background:#0b1430f2;z-index:8;gap:10px}
+#fedC{position:static;display:block;flex:none;width:min(300px,78vw);height:min(300px,78vw);touch-action:none;border-radius:16px;background:#000;cursor:grab}
+#fedZ{width:min(260px,70vw);accent-color:#ffd23f}
+#facePrev{cursor:pointer;width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #fff}
 .vrow{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;max-width:100%}
 .vc{position:relative;width:53px;padding:4px 0 2px;border:3px solid #fff6;border-radius:16px;background:#0004;color:#fff;font:700 11.5px 'Baloo 2',sans-serif;cursor:pointer;min-height:44px}
 .vc canvas{position:static;width:46px;height:58px;display:block;margin:0 auto}
@@ -78,12 +81,12 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <button class="btn" id="play" type="button">Hrát</button>
     <button class="btn alt" id="shopBtn" type="button">Obchod 🛒</button>
     <div class="vrow hide" id="vrow"></div>
-    <div class="row"><img id="facePrev" class="hide" alt="Tvůj obličej"><button class="btn alt" id="faceBtn" type="button">Moje fotka do okénka</button></div>
+    <div class="row"><img id="facePrev" class="hide" alt="Tvůj obličej – klepni pro úpravu"><button class="btn alt" id="faceBtn" type="button">Moje fotka do okénka</button></div>
     <input type="file" id="faceIn" accept="image/*" class="hide">
     <div id="note"></div>
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
     <div class="row"><span class="pill" id="bestM">Rekord: 0 m</span><span class="pill" id="coinM">0</span></div>
-    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 59</div>
+    <div style="font-size:12px;opacity:.7;margin-top:6px">verze 60</div>
     <span class="pill">Prototyp · grafika i zvuky jsou provizorní · míření náklonem funguje až v aplikaci</span>
   </div>
   <button id="pauseB" type="button" class="hide">❚❚ Pauza</button>
@@ -109,6 +112,15 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <button class="btn" id="shopBack" type="button">Potvrdit</button>
     <button class="btn alt" id="shopCancel" type="button">Zrušit</button>
     <button class="btn alt" id="shopReset" type="button" style="font-size:14px;min-height:40px">Vrátit všechny nákupy (zkušebně)</button>
+  </div>
+  <div class="ov hide" id="fed">
+    <h2 style="margin:0">Uprav fotku</h2>
+    <p class="small" style="margin:0">Táhni prstem a přibliž si obličej tak, aby vyplnil kolečko.</p>
+    <canvas id="fedC" width="600" height="600"></canvas>
+    <input type="range" id="fedZ" min="1" max="5" step="0.01" value="1" aria-label="Přiblížení">
+    <button class="btn" id="fedOk" type="button">Uložit</button>
+    <button class="btn alt" id="fedNew" type="button">Vybrat jinou fotku</button>
+    <button class="btn alt" id="fedCancel" type="button">Zrušit</button>
   </div>
   <div class="ov hide" id="ad">
     <h2 id="adT">Reklama</h2>
@@ -754,10 +766,32 @@ function vrow(){const real=ctx;$('vrow').innerHTML=VEH.map(([id,n,free])=>`<butt
   for(const el of $('vrow').querySelectorAll('.vc')){const c=el.querySelector('canvas');ctx=c.getContext('2d');const vs=VS[el.dataset.v],sv=vs&&IMG[vs.im]&&IMG[vs.im].ok,k=sv?vs.pv:{rocket:.5,astro:.68,balloon:.72,car:.68,tub:.64,wc:.6}[el.dataset.v];ctx.scale(2,2);ctx.translate(30,el.dataset.v==='rocket'||sv?36:40);ctx.scale(k,k);drawVehicle(0,0,el.dataset.v,true);
     el.onclick=()=>{const v=VEH.find(q=>q[0]===el.dataset.v);if(vLocked(v[0])){note(v[1]+' odemkneš na rampě za mince');return}veh=v[0];save('veh',veh);note('');reset();vrow()}}
   ctx=real}
-function prem(){$('premBtn').textContent=noAds?'Reklamy odstraněny (zkušebně) – vrátit':'Odstranit reklamy (zkušebně)';$('faceBtn').textContent=face?'Změnit fotku':'Moje fotka do okénka'}
+function prem(){$('premBtn').textContent=noAds?'Reklamy odstraněny (zkušebně) – vrátit':'Odstranit reklamy (zkušebně)';$('faceBtn').textContent=face?'Upravit fotku':'Moje fotka do okénka'}
 $('premBtn').onclick=()=>{noAds=!noAds;save('noads',noAds?'1':'0');note(noAds?'Bez reklam. V aplikaci to bude jednorázová platba v obchodě.':'');prem()};
-$('faceBtn').onclick=()=>$('faceIn').click();
-$('faceIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2*.7,s,s,0,0,256,256);face=c;$('facePrev').src=c.toDataURL('image/jpeg',.8);$('facePrev').classList.remove('hide');URL.revokeObjectURL(img.src);prem()};img.src=URL.createObjectURL(f)};
+let fedImg=null,fedSrc=null,fz=1,fox=0,foy=0;const FC=300,FR=130; // editor fotky: náhled 300×300, kolečko poloměr 130
+function fedBase(){return Math.max(FC/fedImg.width,FC/fedImg.height)}
+function fedDraw(){const c=$('fedC'),q=c.getContext('2d');q.setTransform(2,0,0,2,0,0);q.fillStyle='#000';q.fillRect(0,0,FC,FC);if(!fedImg)return;const sc=fedBase()*fz;
+  q.drawImage(fedImg,FC/2+fox-fedImg.width*sc/2,FC/2+foy-fedImg.height*sc/2,fedImg.width*sc,fedImg.height*sc);
+  q.fillStyle='rgba(5,10,30,.62)';q.beginPath();q.rect(0,0,FC,FC);q.moveTo(FC/2+FR,FC/2);q.arc(FC/2,FC/2,FR,0,7,true);q.fill('evenodd');q.strokeStyle='#fff';q.lineWidth=3;q.beginPath();q.arc(FC/2,FC/2,FR,0,7);q.stroke()}
+function fedClamp(){const sc=fedBase()*fz,hw=fedImg.width*sc/2,hh=fedImg.height*sc/2;fox=cl(fox,FR-hw,hw-FR);foy=cl(foy,FR-hh,hh-FR)}
+function fedFace(){const c=document.createElement('canvas');c.width=c.height=256;const q=c.getContext('2d'),k=128/FR,sc=fedBase()*fz*k;q.drawImage(fedImg,128+fox*k-fedImg.width*sc/2,128+foy*k-fedImg.height*sc/2,fedImg.width*sc,fedImg.height*sc);return c}
+function setFace(c){face=c;$('facePrev').src=c.toDataURL('image/jpeg',.85);$('facePrev').classList.remove('hide');prem()}
+function fedOpen(){fz=+(fedCrop.z||1);fox=fedCrop.x||0;foy=fedCrop.y||0;$('fedZ').value=fz;fedClamp();fedDraw();$('menu').classList.add('hide');$('fed').classList.remove('hide')}
+let fedCrop={};try{fedCrop=JSON.parse(load('faceCrop')||'{}')}catch(e){}
+function fedLoad(src,open){const img=new Image();img.onload=()=>{fedImg=img;fedSrc=src;if(open)fedOpen();else{fz=+(fedCrop.z||1);fox=fedCrop.x||0;foy=fedCrop.y||0;fedClamp();setFace(fedFace())}};img.src=src}
+{const ptr=new Map();let pinch0=0,z0=1;const c=$('fedC'),pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*FC/r.width,(e.clientY-r.top)*FC/r.height]};
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);ptr.set(e.pointerId,pos(e));if(ptr.size===2){const[a,b2]=[...ptr.values()];pinch0=Math.hypot(a[0]-b2[0],a[1]-b2[1]);z0=fz}});
+  c.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!fedImg)return;const p0=ptr.get(e.pointerId),p1=pos(e);ptr.set(e.pointerId,p1);
+    if(ptr.size===2){const[a,b2]=[...ptr.values()],d=Math.hypot(a[0]-b2[0],a[1]-b2[1]);if(pinch0>0){fz=cl(z0*d/pinch0,1,5);$('fedZ').value=fz}}else{fox+=p1[0]-p0[0];foy+=p1[1]-p0[1]}fedClamp();fedDraw()});
+  const up2=e=>{ptr.delete(e.pointerId);pinch0=0};c.addEventListener('pointerup',up2);c.addEventListener('pointercancel',up2);
+  c.addEventListener('wheel',e=>{e.preventDefault();if(!fedImg)return;fz=cl(fz*(e.deltaY<0?1.08:1/1.08),1,5);$('fedZ').value=fz;fedClamp();fedDraw()},{passive:false})}
+$('fedZ').oninput=()=>{fz=+$('fedZ').value;if(fedImg){fedClamp();fedDraw()}};
+$('fedOk').onclick=()=>{if(fedImg){fedCrop={z:fz,x:fox,y:foy};save('faceCrop',JSON.stringify(fedCrop));try{localStorage.setItem('vzhuru_faceSrc',fedSrc)}catch(e){}setFace(fedFace())}$('fed').classList.add('hide');$('menu').classList.remove('hide')};
+$('fedCancel').onclick=()=>{const keep=load('faceSrc');if(keep&&keep!==fedSrc){try{fedCrop=JSON.parse(load('faceCrop')||'{}')}catch(e){}fedLoad(keep,false)}$('fed').classList.add('hide');$('menu').classList.remove('hide')};
+$('fedNew').onclick=()=>$('faceIn').click();
+$('faceBtn').onclick=()=>{if(fedImg)fedOpen();else $('faceIn').click()};$('facePrev').onclick=()=>{if(fedImg)fedOpen()};
+$('faceIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const m=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*m|0;c.height=img.height*m|0;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);fedCrop={z:1.6,x:0,y:0};fedLoad(c.toDataURL('image/jpeg',.85),true)};img.src=URL.createObjectURL(f);e.target.value=''};
+{const fs=load('faceSrc');if(fs)fedLoad(fs,false)}
 
 document.fonts&&document.fonts.ready.then(prem);prem();
 window.__G={SPD,set ctrl(v){ctrlX=v},get runCoins(){return runCoins},set runCoins(v){runCoins=v},aimY,win,get Z(){return Z},get b(){return b},get objs(){return objs},get rings(){return rings},get S(){return S},tap,launch,start,SFX,setMus,audioInit,get AC(){return AC},get musStep(){return musStep},get musMode(){return musMode},get WND(){return WND},get deco(){return deco},get FIRE0(){return FIRE0},setFace(c){face=c},setVeh(v){veh=v}};
