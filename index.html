@@ -59,7 +59,10 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .ibtn:active .ico{transform:translateY(3px);box-shadow:0 2px 0 #9fb3c8}
 #facePrev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 .setl{display:flex;flex-direction:column;gap:10px;width:min(280px,80vw)}
-.setl button{font:700 18px 'Baloo 2',sans-serif;border:0;border-radius:14px;padding:12px;background:#ffffff1f;color:#fff;cursor:pointer}
+.setl button{display:flex;align-items:center;justify-content:space-between;font:700 18px 'Baloo 2',sans-serif;border:0;border-radius:14px;padding:10px 14px;background:#ffffff1f;color:#fff;cursor:pointer;text-align:left}
+.sw{position:relative;flex:none;width:54px;height:30px;border-radius:99px;background:#ffffff40;transition:background .2s}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0005;transition:left .2s}
+.sw.on{background:#4cd964}.sw.on::after{left:27px}
 #ad{background:#111d;z-index:6}
 #fed{background:#0b1430f2;z-index:8;gap:10px}
 #fedC{position:static;display:block;flex:none;width:min(300px,78vw);height:min(300px,78vw);touch-action:none;border-radius:16px;background:#000;cursor:grab}
@@ -87,7 +90,6 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 </style></head><body>
 <div id="game">
   <canvas id="c"></canvas>
-  <button id="snd" type="button">Zvuk: zap.</button><button id="tlt" type="button" style="top:48px">Náklon: vyp.</button><button id="mus" type="button" style="top:86px">Hudba: zap.</button>
   <div class="ov" id="menu">
     <div class="topbar"><span class="badge" id="bestM">🏆 0 m</span><span class="badge" id="coinM">0</span><button class="gear" id="setBtn" type="button" aria-label="Nastavení">⚙️</button></div>
     <h1 style="margin:0"><img src="assets/logo.png?v=36" alt="Launch me" style="width:min(300px,78%);display:block;margin:8px auto 0;filter:drop-shadow(0 8px 14px #0005)"></h1>
@@ -130,7 +132,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
     <div class="setl"><button id="snd" type="button">Zvuk: zap.</button><button id="mus" type="button">Hudba: zap.</button><button id="tlt" type="button">Náklon: vyp.</button></div>
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 62</div>
+    <div style="font-size:12px;opacity:.7">verze 63</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -771,11 +773,12 @@ $('revive').onclick=()=>{$('over').classList.add('hide');showAd('rew',doRevive)}
 $('dbl').onclick=()=>{if(dblDone)return;const add=runCoins;$('over').classList.add('hide');showAd('rew',()=>{dblDone=true;coins+=add;save('coins',coins);SFX.buy();$('ovC').innerHTML='+'+(add*2)+CI+' (celkem '+coins+CI+')';$('dbl').classList.add('hide');$('over').classList.remove('hide');showBest()})};
 function afterRun(cb){runsN++;if(!noAds&&runsN>=3&&runsN%3===0)showAd('int',cb);else cb()}
 $('reviveC').onclick=()=>{if(revived||coins<REV_C)return;coins-=REV_C;save('coins',coins);SFX.coin();$('over').classList.add('hide');doRevive()};
-$('snd').onclick=()=>{audioInit();setSound(!sound);save('snd',sound?'1':'0');$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.')};$('snd').textContent='Zvuk: '+(sound?'zap.':'vyp.');
-$('mus').onclick=()=>{audioInit();setMusic(!music);save('mus',music?'1':'0');$('mus').textContent='Hudba: '+(music?'zap.':'vyp.')};$('mus').textContent='Hudba: '+(music?'zap.':'vyp.');
+function swTxt(id,l,on){const e=$(id);e.innerHTML='<span>'+l+'</span><i class="sw'+(on?' on':'')+'"></i>';e.setAttribute('aria-pressed',on?'true':'false')}
+$('snd').onclick=()=>{audioInit();setSound(!sound);save('snd',sound?'1':'0');swTxt('snd','Zvuk',sound)};swTxt('snd','Zvuk',sound);
+$('mus').onclick=()=>{audioInit();setMusic(!music);save('mus',music?'1':'0');swTxt('mus','Hudba',music)};swTxt('mus','Hudba',music);
 document.addEventListener('pointerdown',()=>audioInit(),{capture:true});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button')&&!e.target.closest('.ubuy'))SFX.click()},true);
-const tltTxt=()=>$('tlt').textContent='Náklon: '+(tiltOn?'zap.':'vyp.');tltTxt();
+const tltTxt=()=>swTxt('tlt','Náklon telefonem',tiltOn);tltTxt();
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
 let shopFrom='menu';
