@@ -213,7 +213,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
     <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 68</div>
+    <div style="font-size:12px;opacity:.7">verze 69</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -248,21 +248,24 @@ const FIRE0=yOf(20000),FIRE1=yOf(28000);
 /* ---------- světy: brána na 1 000 000 m vede do dalšího světa, odemčený svět je záchytný bod ---------- */
 const YG=1e6/3; // výška brány do Ledové planety (y; ×M = metry)
 const WORLDS=[ // [název, start v metrech, barvy planety pro mapu]
-  ['Země',0,'#5cbf4f','#1e88e5'],['Ledová planeta',1e6,'#e8fbff','#4fb3e8'],['Sopečná planeta',2.5e6,'#ff8a3d','#7a1f12'],['Houbová džungle',4.5e6,'#c56cf0','#2e7d32'],
-  ['Podvodní svět',7e6,'#4dd0e1','#0d47a1'],['Sladký svět',1e7,'#ffb3d1','#d81b60'],['Robotí továrna',1.4e7,'#cfd8dc','#455a64'],['Krystalová planeta',1.9e7,'#b388ff','#311b92'],
-  ['Černá díra',2.5e7,'#ff4fd8','#120024'],['Návrat domů',3.2e7,'#ffd23f','#5cbf4f']];
+  ['Země',0,'#5cbf4f','#1e88e5'],['Ledová planeta',1e6,'#e8fbff','#4fb3e8'],['Sopečná planeta',3e6,'#ff8a3d','#7a1f12'],['Houbová džungle',5.8e6,'#c56cf0','#2e7d32'],
+  ['Podvodní svět',9.2e6,'#4dd0e1','#0d47a1'],['Sladký svět',1.32e7,'#ffb3d1','#d81b60'],['Robotí továrna',1.77e7,'#cfd8dc','#455a64'],['Krystalová planeta',2.27e7,'#b388ff','#311b92'],
+  ['Černá díra',2.82e7,'#ff4fd8','#120024'],['Návrat domů',3.42e7,'#ffd23f','#5cbf4f']];
 const WREADY=2; // kolik světů je hotových
 const wOpen=i=>i===0||load('w'+i)==='1'||load('wall')==='1';
 let G0=0; // základna letu (0 = zahrada, YG = Ledová planeta)
 const lmOf=y=>(y-YG)*3; // metry od vstupu do světa 2
 const zG=zOf(YG),zL=m=>zOf(YG+m/3);
+const worldAt=y=>{const m=y*3;let i=0;while(i<WORLDS.length-1&&WORLDS[i+1][1]<=m)i++;return i};
+// obtížnost podle světa: Země a Ledová planeta beze změny, každý další svět začíná o kousek těžší než předchozí a během své délky přitvrdí zhruba stejně
+const dfY=y=>{const w=worldAt(y);if(w<=1)return y;const s0=WORLDS[w][1],L=((WORLDS[w+1]||[0,s0+6e6])[1]-s0);return YG+(w-1)*20000+(y*3-s0)/L*2e6/3};
 const SKY=[[0,'#7ec8f0','#d4f1ff'],[6500,'#5aaee8','#c2e6fb'],[13000,'#3474c8','#93c6f2'],[20000,'#152f7a','#3f6fc0'],[24000,'#2a1640','#d0582a'],[28500,'#110c38','#2b1f63'],[38000,'#0f1238','#2c2264'],[48000,'#240a38','#6a2a7a']];
 const rnd=(a,b)=>a+Math.random()*(b-a), cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,c,k)=>{const A=hx(a),B=hx(c);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join()})`};
 function sky(y){let i=0;while(i<SKY.length-1&&SKY[i+1][0]<=y)i++;const A=SKY[i],B=SKY[Math.min(i+1,SKY.length-1)];const k=B===A?0:cl((y-A[0])/(B[0]-A[0]),0,1);return[mix(A[1],B[1],k),mix(A[2],B[2],k)]}
-ZONES.push([zG,'Ledová planeta'],[zL(150000),'Sněžná bouře'],[zL(500000),'Polární záře'],[zL(1000000),'Ledový prstenec']);
-SKY.push([zG-1,'#240a38','#6a2a7a'],[zG,'#8fd3ff','#eafcff'],[zL(150000),'#7fa9cf','#d6e9f5'],[zL(420000),'#16365c','#2f7f8a'],[zL(650000),'#0a1d3a','#1d4f63'],[zL(1000000),'#060d26','#1c2c5a']);
+ZONES.push([zG,'Ledová planeta'],[zL(300000),'Sněžná bouře'],[zL(800000),'Polární záře'],[zL(1400000),'Ledový prstenec']);
+SKY.push([zG-1,'#240a38','#6a2a7a'],[zG,'#8fd3ff','#eafcff'],[zL(300000),'#7fa9cf','#d6e9f5'],[zL(700000),'#16365c','#2f7f8a'],[zL(1000000),'#0a1d3a','#1d4f63'],[zL(1500000),'#060d26','#1c2c5a']);
 const musFor=zi=>zi>=10||(zi>=5&&zi<8)?'space':'fly';
 const zoneAt=y=>{let i=0;while(i<ZONES.length-1&&ZONES[i+1][0]<=y)i++;return i};
 const load=k=>{try{return localStorage.getItem('vzhuru_'+k)}catch(e){return null}};
@@ -387,7 +390,7 @@ const ptz=()=>.36-Math.min(.14,b.y/ZS/340000); // zóna perfektního zásahu se 
 const HX=.5; // váha vodorovné odchylky
 const win=()=>rr()/Z; // zóna zásahu = viditelný poloměr kruhu
 const LAT=.045,SPD=1.4,RKD=50000/M,RKT=1.6; // SPD = zrychlení herního času během letu // kompenzace zpoždění dotykového displeje (s)
-const decel=(v,y)=>(150+.05*Math.max(0,v)+y*.0015)*(1-.05*up.aero); // zpomalování: hlavně stálé, málo závislé na rychlosti → rezerva vydrží
+const decel=(v,y)=>(150+.05*Math.max(0,v)+dfY(y)*.0015)*(1-.05*up.aero); // zpomalování: hlavně stálé, málo závislé na rychlosti → rezerva vydrží
 function distIn(v,y0,T){let y=0;for(let i=0;i<T*30&&v>0;i++){v-=decel(v,y0+y)/30;y+=v/30}return y}
 function reachDist(v,y0){let y=0;for(let i=0;i<900&&v>0;i++){v-=decel(v,y0+y)/30;y+=v/30}return y}
 function needV(D){let lo=0,hi=6000;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(reachDist(m,b.y)>=D)hi=m;else lo=m}return hi}
@@ -587,12 +590,12 @@ function rescue(){b.bub--; // ochranná bublina odpálí raketu zpátky nahoru
   const nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY())||{y:nextRing}).y;b.vy=Math.min(4500,Math.max(1300,needV((nx-aimY())*1.15))+200);b.sq=.22;shake=.4;SFX.pop();
   parts.push({k:'wave',x:b.x,y:b.y,vx:0,vy:b.vy,life:.6,max:.6,rot:0,vr:0});for(let i=0;i<18;i++){const a=Math.random()*6.28;particle({x:b.x+Math.cos(a)*40,y:b.y,vx:Math.cos(a)*rnd(80,220),vy:b.vy*.8+Math.sin(a)*rnd(80,220),k:'spark',c:'#8fe3ff',life:.6,max:.6})}
   say('BUBLINA TĚ ZACHRÁNILA!','#8fe3ff',28)}
-const REV_C=50; // druhá šance za mince (jednou za let, buď reklama, nebo mince)
+const revC=()=>50+25*worldAt(b.y); // druhá šance za mince: 50 na Zemi, v každém dalším světě o 25 víc
 function gameOver(){if(S!=='flight')return;S='over';SFX.over();setMus('off');setTimeout(()=>{if(S!=='flight')setMus('menu')},2600);const h=Math.max(0,Math.floor((b.y-gnd())*M)),nb=h>best;if(nb){best=h;save('best',best)}
   coins+=runCoins-runSaved;runSaved=runCoins;save('coins',coins);const miss=best-h;
   $('ovT').textContent=nb?'Nový rekord!':miss<best*.1?'Tak blízko! Chybělo '+miss.toLocaleString('cs-CZ')+' m':'Do rekordu chybělo '+miss.toLocaleString('cs-CZ')+' m';
   $('ovC').innerHTML='+'+runCoins+CI+' (celkem '+coins+CI+')';$('ovH').textContent=h.toLocaleString('cs-CZ')+' m';$('ovB').textContent='Rekord: '+best.toLocaleString('cs-CZ')+' m';
-  $('revive').classList.toggle('hide',revived);$('reviveC').classList.toggle('hide',revived);$('reviveC').disabled=coins<REV_C;$('reviveC').innerHTML=coins<REV_C?'Pokračovat za '+REV_C+CI+' (máš '+coins+')':'Pokračovat za '+REV_C+CI;$('revive').textContent=noAds?'Pokračovat zdarma':'Pokračovat za reklamu';$('dbl').classList.toggle('hide',dblDone||runCoins<1);$('dbl').innerHTML=(noAds?'Zdvojnásobit mince zdarma':'Zdvojnásobit mince za reklamu')+' (+'+runCoins+CI+')';$('over').classList.remove('hide')}
+  $('revive').classList.toggle('hide',revived);$('reviveC').classList.toggle('hide',revived);$('reviveC').disabled=coins<revC();$('reviveC').innerHTML=coins<revC()?'Pokračovat za '+revC()+CI+' (máš '+coins+')':'Pokračovat za '+revC()+CI;$('revive').textContent=noAds?'Pokračovat zdarma':'Pokračovat za reklamu';$('dbl').classList.toggle('hide',dblDone||runCoins<1);$('dbl').innerHTML=(noAds?'Zdvojnásobit mince zdarma':'Zdvojnásobit mince za reklamu')+' (+'+runCoins+CI+')';$('over').classList.remove('hide')}
 
 /* ---------- grafika (obrázky) ---------- */
 const RING={kr:220.7,krz:220.7,krp:220.7}; // poloměr středu obruče v obrázku (px z 512)
@@ -638,7 +641,7 @@ const DECO={cl:['mrak_1','mrak_2','mrak_3','mrak_4','mrak_1','mrak_2'],sp:['plan
 const pick=a=>a[Math.random()*a.length|0];
 function decoStep(dt){const zy=zOf(b.y),v=Math.max(0,b.vy)*Z;for(const d of deco){d.y+=v*d.p*dt;if(d.comet){d.x+=d.vx*dt;d.y+=d.vy*dt}}deco=deco.filter(d=>d.y-d.h<H+40&&(!d.comet||(d.x>-200&&d.x<W+200)));
   if(S!=='flight')return;decoD-=v*dt*.6;if(decoD>0)return;let k=null;
-  if(b.y>=YG){const lm=lmOf(b.y);if(lm<450000){const im=IMG[pick(DECO.cl)];if(im&&im.ok){const fr=Math.random()<.3,sc=fr?rnd(1.1,1.5):rnd(.45,.95);k={im,front:fr,p:fr?1.25:rnd(.45,.7),a:fr?.5:.9,w:W*.6*sc}}decoD=rnd(.5,1)*H}
+  if(b.y>=YG){const lm=lmOf(b.y);if(lm<700000){const im=IMG[pick(DECO.cl)];if(im&&im.ok){const fr=Math.random()<.3,sc=fr?rnd(1.1,1.5):rnd(.45,.95);k={im,front:fr,p:fr?1.25:rnd(.45,.7),a:fr?.5:.9,w:W*.6*sc}}decoD=rnd(.5,1)*H}
     else{const neb=Math.random()<.3,im=IMG[pick(neb?DECO.neb:DECO.sp)];if(im&&im.ok)k={im,front:false,p:neb?.18:rnd(.25,.4),a:neb?.4:1,w:neb?W*rnd(.9,1.3):W*rnd(.2,.42)};decoD=rnd(1.1,1.9)*H}}
   else if(zy>1200&&zy<26000){const im=IMG[pick(zy>19000?['mrak_4']:DECO.cl)];if(im&&im.ok){const fr=Math.random()<.25,sc=fr?rnd(1.1,1.5):rnd(.45,.95);k={im,front:fr,p:fr?1.25:rnd(.45,.7),a:fr?.45:.95,w:W*.6*sc}}decoD=rnd(.5,1)*H}
   else if(zy>=26000){if(Math.random()<.35){const sd=Math.random()<.5?-1:1;deco.push({comet:1,x:sd<0?-80:W+80,y:rnd(.05,.45)*H,vx:-sd*rnd(240,380),vy:rnd(60,140),p:.15,front:false,h:30,w:30})}
@@ -649,15 +652,15 @@ function drawDeco(front){for(const d of deco){if(d.front!==front)continue;if(d.c
 function drawBg(){
   const[top,bot]=sky(zOf(b.y)),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   const ice=b.y>=YG-200,lm=lmOf(b.y);
-  const sa=ice?cl((lm-350000)/250000,0,1):cl((zOf(b.y)-17000)/10000,0,1);if(sa>0){ctx.fillStyle='#fff';for(const s of stars){ctx.globalAlpha=sa*(.5+.5*Math.sin(t*2+s.x*40));const yy=((s.y*H+b.y*Z*s.p)%H+H)%H;ctx.fillRect(s.x*W,yy,s.s,s.s)}ctx.globalAlpha=1}
+  const sa=ice?cl((lm-600000)/300000,0,1):cl((zOf(b.y)-17000)/10000,0,1);if(sa>0){ctx.fillStyle='#fff';for(const s of stars){ctx.globalAlpha=sa*(.5+.5*Math.sin(t*2+s.x*40));const yy=((s.y*H+b.y*Z*s.p)%H+H)%H;ctx.fillRect(s.x*W,yy,s.s,s.s)}ctx.globalAlpha=1}
   {const zq=zOf(b.y);if(zq>27000&&zq<46000){const k=(zq-27000);const cy=H*.95+k*.02+H*1.6;ctx.globalAlpha=cl(1-k/18000,0,1);const eg=ctx.createRadialGradient(W*.3,cy-H*1.6,10,W/2,cy,H*1.7);eg.addColorStop(0,'#6fb7ff');eg.addColorStop(.6,'#1e5fb0');eg.addColorStop(1,'#0b2a5e');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(W/2,cy,H*1.7,0,7);ctx.fill();ctx.strokeStyle='#9fd4ff88';ctx.lineWidth=6;ctx.stroke();ctx.globalAlpha=1}}
   if(zOf(b.y)>44000){const cy=-W*.9+(zOf(b.y)-44000)*.06;if(cy<H+W&&IMG.planeta_zorg&&IMG.planeta_zorg.ok){const im=IMG.planeta_zorg,w=W*1.7,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,W*.9-w/2,cy-h/2,w,h)}else if(cy<H+W){const pg=ctx.createRadialGradient(W*.75,cy-W*.3,10,W*.95,cy,W*.9);pg.addColorStop(0,'#e59cff');pg.addColorStop(1,'#5b1f7a');ctx.fillStyle=pg;ctx.beginPath();ctx.arc(W*.95,cy,W*.9,0,7);ctx.fill();ctx.strokeStyle='#ffb3f566';ctx.lineWidth=14;ctx.beginPath();ctx.ellipse(W*.95,cy,W*1.3,W*.18,-.3,0,7);ctx.stroke()}}
   if(S==='flight'&&b.vy>900){const n=Math.min(28,(b.vy-900)/80|0),sp=b.vy*Z*2.2+500;ctx.strokeStyle=b.fever>0?'rgba(255,200,90,.5)':'rgba(255,255,255,.28)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<n;i++){const xx=(i*0.618%1)*W,yy=((i*173+t*sp)%(H+300))-150,L=40+b.vy/30;ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+L)}ctx.stroke()}
   if(ice){ // polární záře a sníh
-    const au=cl((lm-380000)/150000,0,1)*cl((1300000-lm)/200000,0,1);if(au>0){ctx.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const yb=H*(.18+k*.14)+Math.sin(t*.4+k)*20,c=['#3dffb0','#7affd6','#c07bff'][k];
+    const au=cl((lm-650000)/200000,0,1)*cl((1800000-lm)/250000,0,1);if(au>0){ctx.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const yb=H*(.18+k*.14)+Math.sin(t*.4+k)*20,c=['#3dffb0','#7affd6','#c07bff'][k];
       const g3=ctx.createLinearGradient(0,yb-90,0,yb+40);g3.addColorStop(0,'rgba(0,0,0,0)');g3.addColorStop(.7,c);g3.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g3;ctx.globalAlpha=au*.28;ctx.beginPath();ctx.moveTo(0,yb+40);
       for(let x=0;x<=W;x+=16)ctx.lineTo(x,yb-60-Math.sin(x/W*5+t*.8+k*2)*30);for(let x=W;x>=0;x-=16)ctx.lineTo(x,yb+30-Math.sin(x/W*5+t*.8+k*2)*14);ctx.fill()}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-    const sn=cl((700000-lm)/200000,0,1);if(sn>0){ctx.fillStyle='#fff';for(const s of stars){ctx.globalAlpha=sn*.8;const yy=((s.y*H+b.y*Z*s.p*3+t*40*s.s)%H+H)%H,xx=((s.x*W+Math.sin(t+s.y*20)*14)%W+W)%W;ctx.beginPath();ctx.arc(xx,yy,s.s*1.3,0,7);ctx.fill()}ctx.globalAlpha=1}}
+    const sn=cl((1000000-lm)/250000,0,1);if(sn>0){ctx.fillStyle='#fff';for(const s of stars){ctx.globalAlpha=sn*.8;const yy=((s.y*H+b.y*Z*s.p*3+t*40*s.s)%H+H)%H,xx=((s.x*W+Math.sin(t+s.y*20)*14)%W+W)%W;ctx.beginPath();ctx.arc(xx,yy,s.s*1.3,0,7);ctx.fill()}ctx.globalAlpha=1}}
   drawDeco(false);drawGate();
   const gy=sy(G0);
   if(G0>0){if(gy<H+260)iceGround(gy)}else
@@ -908,7 +911,7 @@ function showAd(kind,cb){if(noAds){cb();return}$('adT').textContent=kind==='rew'
 $('revive').onclick=()=>{$('over').classList.add('hide');showAd('rew',doRevive)};
 $('dbl').onclick=()=>{if(dblDone)return;const add=runCoins;$('over').classList.add('hide');showAd('rew',()=>{dblDone=true;coins+=add;save('coins',coins);SFX.buy();$('ovC').innerHTML='+'+(add*2)+CI+' (celkem '+coins+CI+')';$('dbl').classList.add('hide');$('over').classList.remove('hide');showBest()})};
 function afterRun(cb){runsN++;if(!noAds&&runsN>=3&&runsN%3===0)showAd('int',cb);else cb()}
-$('reviveC').onclick=()=>{if(revived||coins<REV_C)return;coins-=REV_C;save('coins',coins);SFX.coin();$('over').classList.add('hide');doRevive()};
+$('reviveC').onclick=()=>{if(revived||coins<revC())return;coins-=revC();save('coins',coins);SFX.coin();$('over').classList.add('hide');doRevive()};
 function swTxt(id,l,on){const e=$(id);e.innerHTML='<span>'+l+'</span><i class="sw'+(on?' on':'')+'"></i>';e.setAttribute('aria-pressed',on?'true':'false')}
 $('snd').onclick=()=>{audioInit();setSound(!sound);save('snd',sound?'1':'0');swTxt('snd','Zvuk',sound)};swTxt('snd','Zvuk',sound);
 $('mus').onclick=()=>{audioInit();setMusic(!music);save('mus',music?'1':'0');swTxt('mus','Hudba',music)};swTxt('mus','Hudba',music);
