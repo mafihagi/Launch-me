@@ -11,15 +11,13 @@
 <meta name="theme-color" content="#7ec8f0">
 <link rel="apple-touch-icon" href="assets/icon180.png">
 <link rel="icon" type="image/png" href="assets/icon180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: hravá kreslená arkáda, krátké vtipné hlášky
    IDEA: hračková raketa na výletě ze zahrady až k mimozemšťanům
    PICTURE: samotné herní plátno přes celou obrazovku
    COLOUR: nebe se mění podle výšky, bílo-červená raketa, zlaté kruhy
-   TYPE: Baloo 2 (kulaté, přátelské) */
-html,body{margin:0;height:100%;background:#0d1b2a;overflow:hidden;font-family:'Baloo 2',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+   TYPE: Rubik (široké pokrytí jazyků) + systémová písma jako záloha */
+html,body{margin:0;height:100%;background:#0d1b2a;overflow:hidden;font-family:Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #game{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:100vw;height:100%;overflow:hidden;background:#7ec8f0}
 @media(min-aspect-ratio:3/5){#game{height:min(100vh - 32px,900px);width:calc(min(100vh - 32px,900px)*.52);border-radius:28px;box-shadow:0 20px 60px #0009,0 0 0 10px #1b2d40}}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -29,37 +27,37 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 h1{font-size:64px;line-height:1;margin:0;font-weight:800;text-shadow:0 4px 0 #c0392b,0 10px 22px #0006}
 h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .big{font-size:52px;font-weight:800;line-height:1;text-shadow:0 4px 0 #0005}
-.btn{font:700 20px 'Baloo 2',sans-serif;border:0;border-radius:999px;padding:10px 28px;min-height:48px;min-width:220px;background:#ffd23f;color:#3b2500;box-shadow:0 5px 0 #c99a00;cursor:pointer}
+.btn{font:700 20px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;border:0;border-radius:999px;padding:10px 28px;min-height:48px;min-width:220px;background:#ffd23f;color:#3b2500;box-shadow:0 5px 0 #c99a00;cursor:pointer}
 .btn.alt{background:#fff;color:#1b2d40;box-shadow:0 5px 0 #9fb3c8;font-size:17px}
 .btn:disabled{opacity:.5;cursor:default}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .small{font-size:16px;max-width:310px;line-height:1.35;text-shadow:0 1px 3px #0008}
 .pill{font-size:13px;background:#0006;border-radius:99px;padding:3px 12px}
-#pauseB{position:absolute;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));font:700 15px 'Baloo 2',sans-serif;background:#0006;color:#fff;border:0;border-radius:99px;padding:8px 16px;min-height:40px;cursor:pointer;z-index:5}
+#pauseB{position:absolute;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));font:700 15px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;background:#0006;color:#fff;border:0;border-radius:99px;padding:8px 16px;min-height:40px;cursor:pointer;z-index:5}
 #vsel{position:absolute;left:0;right:0;top:60%;height:0;z-index:5;pointer-events:none}
-#vsel button{position:absolute;top:0;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#0006;color:#fff;font:800 30px/1 'Baloo 2',sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 4px 10px #0004}
+#vsel button{position:absolute;top:0;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#0006;color:#fff;font:800 30px/1 Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 4px 10px #0004}
 #vPrev{left:calc(50% - 130px)}#vNext{right:calc(50% - 130px)}
-#vName{position:absolute;left:50%;top:98px;transform:translateX(-50%);white-space:nowrap;font:700 16px 'Baloo 2',sans-serif;color:#fff;background:#0007;border-radius:99px;padding:3px 14px}
+#vName{position:absolute;left:50%;top:98px;transform:translateX(-50%);white-space:nowrap;font:700 16px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;color:#fff;background:#0007;border-radius:99px;padding:3px 14px}
 #vName .lk2{color:#ffd23f}
-#vsel #vBuy{left:50%;top:136px;transform:translateX(-50%);width:auto;height:auto;border-radius:99px;font:700 16px 'Baloo 2',sans-serif;padding:4px 14px;background:#ffd23f;color:#3b2500;border:0;box-shadow:0 4px 0 #c99a00;white-space:nowrap;max-width:140px}
+#vsel #vBuy{left:50%;top:136px;transform:translateX(-50%);width:auto;height:auto;border-radius:99px;font:700 16px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;padding:4px 14px;background:#ffd23f;color:#3b2500;border:0;box-shadow:0 4px 0 #c99a00;white-space:nowrap;max-width:140px}
 #vsel #vBuy:disabled{background:#d8cfa8;box-shadow:none;color:#6b5f40}
 #vBuy .ci{width:18px;height:18px}
 #vBuy small{font-size:12px}
 #menu{justify-content:flex-start!important;padding-top:max(14px,env(safe-area-inset-top))}
 .topbar{width:100%;max-width:420px;display:flex;align-items:center;gap:8px}
-.badge{font:800 16px 'Baloo 2',sans-serif;background:#0008;border:2px solid #fff4;color:#fff;border-radius:99px;padding:4px 12px;white-space:nowrap}
+.badge{font:800 16px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;background:#0008;border:2px solid #fff4;color:#fff;border-radius:99px;padding:4px 12px;white-space:nowrap}
 #coinM{color:#ffd23f}
 .gear{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid #fff6;background:#0008;font-size:22px;cursor:pointer}
 .btn.big{font-size:32px;min-width:250px;min-height:74px;padding:10px 36px;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .icons{display:flex;gap:22px;justify-content:center;margin-top:6px}
-.ibtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font:700 15px 'Baloo 2',sans-serif;text-shadow:0 1px 3px #000a;cursor:pointer}
+.ibtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font:700 15px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;text-shadow:0 1px 3px #000a;cursor:pointer}
 .ibtn .ico{position:relative;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 5px 0 #9fb3c8;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
 .ibtn:active .ico{transform:translateY(3px);box-shadow:0 2px 0 #9fb3c8}
 #facePrev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
 .setl{display:flex;flex-direction:column;gap:10px;width:min(280px,80vw)}
-.setl button{display:flex;align-items:center;justify-content:space-between;font:700 18px 'Baloo 2',sans-serif;border:0;border-radius:14px;padding:10px 14px;background:#ffffff1f;color:#fff;cursor:pointer;text-align:left}
+.setl button{display:flex;align-items:center;justify-content:space-between;font:700 18px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;border:0;border-radius:14px;padding:10px 14px;background:#ffffff1f;color:#fff;cursor:pointer;text-align:left}
 .sw{position:relative;flex:none;width:54px;height:30px;border-radius:99px;background:#ffffff40;transition:background .2s}
 .sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0005;transition:left .2s}
 .sw.on{background:#4cd964}.sw.on::after{left:27px}
@@ -69,7 +67,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 #fedZ{width:min(260px,70vw);accent-color:#ffd23f}
 
 .vrow{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;max-width:100%}
-.vc{position:relative;width:53px;padding:4px 0 2px;border:3px solid #fff6;border-radius:16px;background:#0004;color:#fff;font:700 11.5px 'Baloo 2',sans-serif;cursor:pointer;min-height:44px}
+.vc{position:relative;width:53px;padding:4px 0 2px;border:3px solid #fff6;border-radius:16px;background:#0004;color:#fff;font:700 11.5px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;cursor:pointer;min-height:44px}
 .vc canvas{position:static;width:46px;height:58px;display:block;margin:0 auto}
 .vc.on{border-color:#ffd23f;background:#ffd23f33}
 .vc .lk{position:absolute;top:2px;right:2px;background:#ffd23f;color:#3b2500;border-radius:99px;font-size:9px;padding:0 4px}
@@ -81,7 +79,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .urow .ic{font-size:30px;width:40px;text-align:center;flex:none}
 .urow .tx{flex:1;min-width:0}.urow b{font-size:17px;display:block;line-height:1.1}.urow small{font-size:12.5px;opacity:.8;display:block;line-height:1.2}
 .pips{display:flex;gap:4px;margin-top:4px}.pips i{width:16px;height:7px;border-radius:4px;background:#ffffff30}.pips i.on{background:#ffd23f}.pips i.pd{background:#7cf27c;box-shadow:0 0 6px #7cf27c}
-.ubuy{font:800 15px 'Baloo 2',sans-serif;border:0;border-radius:999px;padding:6px 12px;min-height:44px;min-width:78px;background:#ffd23f;color:#3b2500;box-shadow:0 4px 0 #c99a00;cursor:pointer;flex:none}
+.ubuy{font:800 15px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;border:0;border-radius:999px;padding:6px 12px;min-height:44px;min-width:78px;background:#ffd23f;color:#3b2500;box-shadow:0 4px 0 #c99a00;cursor:pointer;flex:none}
 .ubuy:disabled{background:#ffffff30;color:#fff9;box-shadow:none;cursor:default}
 .ubuy:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
 .ci{width:1.15em;height:1.15em;vertical-align:-.22em;margin:0 .12em}
@@ -89,11 +87,15 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 #note{min-height:20px;font-size:14px;color:#ffd23f;text-shadow:0 1px 3px #000}
 
 /* === STYL PODLE LOGA (v64): oranžová, tmavě fialový obrys, růžový + tyrkysový stín === */
-@font-face{font-family:'Knewave';src:url(assets/fonts/knewave-ext.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;font-display:swap}
-@font-face{font-family:'Knewave';src:url(assets/fonts/knewave.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;font-display:swap}
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/rubik-arabic.woff2) format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1; }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/rubik-cyrillic-ext.woff2) format('woff2'); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/rubik-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/rubik-hebrew.woff2) format('woff2'); unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/rubik-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Rubik'; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/rubik-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root{--pu:#2d1035;--or1:#ffc04d;--or2:#ff6a14;--pk:#ff3d7f;--tq:#1fc4b0;--cr:#fff3dc;
  --ol:2px 0 var(--pu),-2px 0 var(--pu),0 2px var(--pu),0 -2px var(--pu),1.5px 1.5px var(--pu),-1.5px 1.5px var(--pu),1.5px -1.5px var(--pu),-1.5px -1.5px var(--pu)}
-.btn{font:400 19px/1.1 'Knewave','Baloo 2',sans-serif;letter-spacing:.3px;border:3px solid var(--pu);border-radius:20px 14px 22px 12px;background:linear-gradient(170deg,var(--or1),var(--or2) 85%);color:var(--cr);max-width:min(310px,84vw);
+.btn{font:800 19px/1.1 Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;letter-spacing:.3px;border:3px solid var(--pu);border-radius:20px 14px 22px 12px;background:linear-gradient(170deg,var(--or1),var(--or2) 85%);color:var(--cr);max-width:min(310px,84vw);
  text-shadow:var(--ol),2px 3px 0 var(--pu);box-shadow:inset 0 3px 0 #ffffff70,inset 0 -4px 0 #0000001f,4px 5px 0 var(--pk),7px 9px 0 var(--tq);margin-right:7px}
 .btn.alt{background:linear-gradient(170deg,#fffaf0,#ffe5b8);color:var(--pu);text-shadow:none;font-size:17px;box-shadow:inset 0 -4px 0 #0000001a,4px 5px 0 var(--tq)}
 .btn:active{transform:translate(3px,4px);box-shadow:inset 0 3px 0 #ffffff70,1px 1px 0 var(--pk),3px 4px 0 var(--tq)}
@@ -103,27 +105,27 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .btn.big svg{width:.8em;height:.8em;vertical-align:-.05em;margin-right:.2em;filter:drop-shadow(2px 3px 0 var(--pu))}
 @keyframes pulse{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(-4deg) scale(1.06)}}
 .ib{width:1.25em;height:1.25em;display:inline-block;vertical-align:-.25em}
-.ibtn{font:400 16px 'Knewave','Baloo 2',sans-serif;color:var(--cr);text-shadow:var(--ol);gap:8px}
+.ibtn{font:800 16px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;color:var(--cr);text-shadow:var(--ol);gap:8px}
 .ibtn .ico{width:66px;height:66px;background:linear-gradient(170deg,#fffaf0,#ffe5b8);border:3px solid var(--pu);box-shadow:4px 5px 0 var(--pk),7px 9px 0 var(--tq);overflow:visible}
 .ibtn .ico svg{width:40px;height:40px}
 .ibtn:active .ico{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--pk),3px 4px 0 var(--tq)}
 #facePrev{border-radius:50%}
 .gear{width:46px;height:46px;border:3px solid var(--pu);background:linear-gradient(170deg,#fffaf0,#ffe5b8);box-shadow:3px 4px 0 var(--tq);display:flex;align-items:center;justify-content:center;padding:0}
 .gear svg{width:30px;height:30px}
-.badge{font:400 16px 'Knewave','Baloo 2',sans-serif;background:#2d1035d9;border:2px solid var(--pu);color:var(--cr);box-shadow:2px 3px 0 var(--pk);padding:5px 12px}
+.badge{font:800 16px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;background:#2d1035d9;border:2px solid var(--pu);color:var(--cr);box-shadow:2px 3px 0 var(--pk);padding:5px 12px}
 #coinM{color:var(--or1)}
-h2,.big{font-family:'Knewave','Baloo 2',sans-serif;font-weight:400;color:var(--or1);letter-spacing:.5px;text-shadow:var(--ol),3px 4px 0 var(--pk),6px 7px 0 var(--tq)}
+h2,.big{font-family:Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;font-weight:900;color:var(--or1);letter-spacing:.5px;text-shadow:var(--ol),3px 4px 0 var(--pk),6px 7px 0 var(--tq)}
 h2{font-size:34px}
 #vsel button{border:3px solid var(--pu);background:linear-gradient(170deg,var(--or1),var(--or2) 85%);box-shadow:3px 4px 0 var(--pk),6px 7px 0 var(--tq);display:flex;align-items:center;justify-content:center;padding:0}
 #vsel button svg{width:30px;height:30px}
 #vsel button:active{transform:translate(2px,3px)}
-#vName{font:400 16px 'Knewave','Baloo 2',sans-serif;background:#2d1035d9;border:2px solid var(--pu);color:var(--cr);box-shadow:2px 3px 0 var(--pk)}
+#vName{font:800 16px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;background:#2d1035d9;border:2px solid var(--pu);color:var(--cr);box-shadow:2px 3px 0 var(--pk)}
 #vName .lk2{color:var(--or1)}
-#vsel #vBuy{font:400 15px 'Knewave','Baloo 2',sans-serif;border:3px solid var(--pu);background:linear-gradient(170deg,var(--or1),var(--or2) 85%);color:var(--cr);text-shadow:var(--ol);box-shadow:3px 4px 0 var(--pk),6px 7px 0 var(--tq);display:block}
+#vsel #vBuy{font:800 15px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;border:3px solid var(--pu);background:linear-gradient(170deg,var(--or1),var(--or2) 85%);color:var(--cr);text-shadow:var(--ol);box-shadow:3px 4px 0 var(--pk),6px 7px 0 var(--tq);display:block}
 #vsel #vBuy:disabled{background:#d9cbb8;color:#6b5a70;text-shadow:none;box-shadow:3px 4px 0 #0003}
-#pauseB{font:400 15px 'Knewave','Baloo 2',sans-serif;background:#2d1035d9;border:2px solid var(--pu);box-shadow:2px 3px 0 var(--pk);display:flex;align-items:center;gap:6px}
+#pauseB{font:800 15px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;background:#2d1035d9;border:2px solid var(--pu);box-shadow:2px 3px 0 var(--pk);display:flex;align-items:center;gap:6px}
 #pauseB svg{width:16px;height:16px}
-.ubuy{font:400 15px 'Knewave','Baloo 2',sans-serif;border:3px solid var(--pu);border-radius:16px 10px 16px 10px;background:linear-gradient(170deg,var(--or1),var(--or2) 85%);color:var(--cr);text-shadow:var(--ol);box-shadow:3px 4px 0 var(--pk),5px 7px 0 var(--tq)}
+.ubuy{font:800 15px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;border:3px solid var(--pu);border-radius:16px 10px 16px 10px;background:linear-gradient(170deg,var(--or1),var(--or2) 85%);color:var(--cr);text-shadow:var(--ol);box-shadow:3px 4px 0 var(--pk),5px 7px 0 var(--tq)}
 .ubuy:disabled{background:#ffffff26;border-color:#ffffff30;color:#fff9;text-shadow:none;box-shadow:none}
 .ubuy:not(:disabled):active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--pk)}
 .pips i.on{background:var(--or1)}
@@ -192,7 +194,7 @@ h2{font-size:34px}
     <div class="setl"><button id="snd" type="button">Zvuk: zap.</button><button id="mus" type="button">Hudba: zap.</button><button id="tlt" type="button">Náklon: vyp.</button></div>
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 64</div>
+    <div style="font-size:12px;opacity:.7">verze 65</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -618,7 +620,7 @@ function drawBg(){
     const tx=W*.88;ctx.fillStyle='#6b4a2b';ctx.fillRect(tx-6,gy-50,12,50);ell(tx,gy-70,32,36,'#3e9b48');ell(tx-12,gy-82,18,18,'#56b660');
     // pes
     const dx=W*.3,dyy=gy-12+(dogBark>0?-Math.abs(Math.sin(t*20))*6:0);ell(dx,dyy,18,10,'#c98d4a');ell(dx+16,dyy-10,9,8,'#c98d4a');ell(dx+21,dyy-17,4,6,'#8a5a2b');ctx.fillStyle='#222';ctx.fillRect(dx+18,dyy-12,2,2);ctx.fillStyle='#c98d4a';ctx.fillRect(dx-14,dyy+4,4,10);ctx.fillRect(dx+8,dyy+4,4,10);
-    if(dogBark>0){ctx.fillStyle='#fff';ctx.font='700 18px "Baloo 2"';ctx.fillText('HAF!',dx+20,dyy-28)}
+    if(dogBark>0){ctx.fillStyle='#fff';ctx.font='700 18px Rubik,system-ui,sans-serif';ctx.fillText('HAF!',dx+20,dyy-28)}
     // odpalovací podložka
     ctx.fillStyle='#a0703c';ctx.fillRect(W/2-40,gy-6,80,8);ctx.fillStyle='#7a5228';ctx.fillRect(W/2-34,gy+2,8,14);ctx.fillRect(W/2+26,gy+2,8,14);
   }
@@ -646,7 +648,7 @@ function ringArc(g,front){
     const pr=R0*ptz();ctx.setLineDash([5,5]);ctx.lineWidth=2.5;ctx.strokeStyle=near>.9?'#fff':'#ffffffb0';ctx.beginPath();ctx.ellipse(x,y,pr,pr,0,0,7);ctx.stroke();ctx.setLineDash([]);
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.beginPath();for(const d of[-1,1]){ctx.moveTo(x+d*(rx-6),y);ctx.lineTo(x+d*(rx-20),y)}ctx.stroke()}
   ctx.globalAlpha=1;
-  if(front&&g.first&&!g.st){ctx.font='800 18px "Baloo 2"';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0008';const m='Ťukni, až bude okénko uprostřed!';ctx.strokeText(m,x,y-ry-18);ctx.fillStyle='#fff';ctx.fillText(m,x,y-ry-18)}
+  if(front&&g.first&&!g.st){ctx.font='800 18px Rubik,system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0008';const m='Ťukni, až bude okénko uprostřed!';ctx.strokeText(m,x,y-ry-18);ctx.fillStyle='#fff';ctx.fillText(m,x,y-ry-18)}
 }
 function drawFace(x,y,r,bare){
   ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();
@@ -763,7 +765,7 @@ function drawObj(o,front){
     for(const sx of[-1,1])for(const k of[0,1]){const px=sx*(46+k*40);ctx.fillStyle='#1e4f9c';ctx.fillRect(px-17,-30,34,60);ctx.strokeStyle='#9be7ff';ctx.lineWidth=1.5;ctx.strokeRect(px-17,-30,34,60);ctx.beginPath();ctx.moveTo(px,-30);ctx.lineTo(px,30);ctx.moveTo(px-17,0);ctx.lineTo(px+17,0);ctx.stroke()}
     ctx.fillStyle='#eceff1';ctx.beginPath();ctx.roundRect(-26,-22,52,44,12);ctx.fill();ctx.strokeStyle='#90a4ae';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#ff8a65';ctx.fillRect(-26,-4,52,8);
     ell(0,-30,13,10,'#cfd8dc');ell(0,-30,7,5,'#90a4ae');ell(-12,-8,4,4,'#4fc3f7');ell(12,-8,4,4,'#4fc3f7');ell(-115,0,4,4,bl?'#ff5252':'#7f0000');ell(115,0,4,4,bl?'#7f0000':'#69f0ae');
-    if(!o.done){ctx.fillStyle='#fff';ctx.font='800 13px "Baloo 2"';ctx.textAlign='center';ctx.fillText('⛽ TANKOVÁNÍ',0,52)}}
+    if(!o.done){ctx.fillStyle='#fff';ctx.font='800 13px Rubik,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('⛽ TANKOVÁNÍ',0,52)}}
   else if(o.k==='sat'&&IMG.satelit&&IMG.satelit.ok){ctx.rotate(o.rot);spr('satelit',120)}
   else if(o.k==='sat'){ctx.rotate(o.rot);ctx.fillStyle='#d4a017';ctx.fillRect(-10,-10,20,20);ctx.fillStyle='#1e4f9c';ctx.fillRect(-42,-7,28,14);ctx.fillRect(14,-7,28,14);ctx.strokeStyle='#9be7ff55';ctx.strokeRect(-42,-7,28,14);ctx.strokeRect(14,-7,28,14);ctx.strokeStyle='#ccc';ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(0,-22);ctx.stroke();ell(0,-23,4,4,'#f44')}
   else if(o.k==='astro'&&IMG.astronaut&&IMG.astronaut.ok){ctx.rotate(Math.sin(t)*.25);spr('astronaut',78)}
@@ -774,7 +776,7 @@ function drawObj(o,front){
     if(IMG.ufo&&IMG.ufo.ok){const w=132,h=w*IMG.ufo.naturalHeight/IMG.ufo.naturalWidth;ctx.rotate(Math.sin(t*2.4)*.06);ctx.drawImage(IMG.ufo,-w/2,10-h,w,h)}
     else{ell(0,-8,20,16,'#9be7ffcc');ell(0,0,50,13,'#9aa5b1');ell(0,-3,50,8,'#cfd8dc');for(let i=-2;i<=2;i++)ell(i*18,4,4,3,(Math.floor(t*6)+i)%2?'#ffeb3b':'#ff5252');ell(0,-12,6,6,'#7cf27c')}}
   else if(o.k==='alien'&&IMG.alien&&IMG.alien.ok){const h=118,w=h*IMG.alien.naturalWidth/IMG.alien.naturalHeight,bob=Math.sin(t*1.6)*5;ctx.translate(0,bob);{const gg=ctx.createRadialGradient(0,h*.15,4,0,h*.15,w*.6);gg.addColorStop(0,'rgba(120,255,170,.35)');gg.addColorStop(1,'rgba(120,255,170,0)');ctx.globalAlpha=.7+.3*Math.sin(t*3);ctx.fillStyle=gg;ctx.fillRect(-w*.7,-h*.5,w*1.4,h*1.3);ctx.globalAlpha=1}spr('alien',w)}
-  else if(o.k==='alien'){ctx.fillStyle='#7d5a8c';ctx.beginPath();ctx.ellipse(0,26,46,14,0,0,7);ctx.fill();ell(0,0,12,16,'#7cf27c');ell(0,-22,14,12,'#7cf27c');ell(-5,-23,4,5,'#111');ell(5,-23,4,5,'#111');ctx.strokeStyle='#7cf27c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6,-32);ctx.lineTo(-10,-44);ctx.moveTo(6,-32);ctx.lineTo(10,-44);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(14,-40+Math.sin(t*5)*3,34,22);ctx.fillStyle='#222';ctx.font='800 12px "Baloo 2"';ctx.fillText('10/10',16,-25+Math.sin(t*5)*3)}
+  else if(o.k==='alien'){ctx.fillStyle='#7d5a8c';ctx.beginPath();ctx.ellipse(0,26,46,14,0,0,7);ctx.fill();ell(0,0,12,16,'#7cf27c');ell(0,-22,14,12,'#7cf27c');ell(-5,-23,4,5,'#111');ell(5,-23,4,5,'#111');ctx.strokeStyle='#7cf27c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6,-32);ctx.lineTo(-10,-44);ctx.moveTo(6,-32);ctx.lineTo(10,-44);ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(14,-40+Math.sin(t*5)*3,34,22);ctx.fillStyle='#222';ctx.font='800 12px Rubik,system-ui,sans-serif';ctx.fillText('10/10',16,-25+Math.sin(t*5)*3)}
   ctx.restore();
 }
 function drawParts(){for(const p of parts){const y=sy(p.y),a=cl(p.life/p.max,0,1);ctx.globalAlpha=a;
@@ -785,28 +787,28 @@ function drawParts(){for(const p of parts){const y=sy(p.y),a=cl(p.life/p.max,0,1
   else if(p.k==='dust')ell(p.x,y,8*a,5*a,'#c8b48a')}ctx.globalAlpha=1}
 function drawHud(){
   ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#0007';ctx.shadowBlur=6;
-  if(S!=='menu'){ctx.font='800 40px "Baloo 2"';ctx.fillText(Math.max(0,Math.floor((b.y-gnd())*M)).toLocaleString('cs-CZ')+' m',W/2,56);ctx.font='600 14px "Baloo 2"';ctx.fillText('Rekord '+best.toLocaleString('cs-CZ')+' m',W/2,76)}
-  if(S!=='menu'){ctx.textAlign='left';if(IMG.mince&&IMG.mince.ok)ctx.drawImage(IMG.mince,13,17,22,22);else{ell(24,28,9,9,'#ffd23f');ell(24,28,5,5,'#e0a800')}ctx.fillStyle='#fff';ctx.font='800 20px "Baloo 2"';ctx.fillText(String(runCoins),38,35);for(let i=0;i<b.bub;i++){ctx.globalAlpha=.85;ell(24+i*22,56,8,8,'#8fe3ff');ell(21+i*22,53,3,2,'#fff');ctx.globalAlpha=1}ctx.textAlign='center'}
+  if(S!=='menu'){ctx.font='800 40px Rubik,system-ui,sans-serif';ctx.fillText(Math.max(0,Math.floor((b.y-gnd())*M)).toLocaleString('cs-CZ')+' m',W/2,56);ctx.font='600 14px Rubik,system-ui,sans-serif';ctx.fillText('Rekord '+best.toLocaleString('cs-CZ')+' m',W/2,76)}
+  if(S!=='menu'){ctx.textAlign='left';if(IMG.mince&&IMG.mince.ok)ctx.drawImage(IMG.mince,13,17,22,22);else{ell(24,28,9,9,'#ffd23f');ell(24,28,5,5,'#e0a800')}ctx.fillStyle='#fff';ctx.font='800 20px Rubik,system-ui,sans-serif';ctx.fillText(String(runCoins),38,35);for(let i=0;i<b.bub;i++){ctx.globalAlpha=.85;ell(24+i*22,56,8,8,'#8fe3ff');ell(21+i*22,53,3,2,'#fff');ctx.globalAlpha=1}ctx.textAlign='center'}
   if(b.fever>0&&S==='flight'){const a=.18+.08*Math.sin(t*12),vg=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);vg.addColorStop(0,'rgba(255,120,220,0)');vg.addColorStop(1,`rgba(255,160,60,${a*2})`);ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#ffe066';ctx.font='800 22px "Baloo 2"';ctx.textAlign='right';ctx.fillText('HYPER ×2',W-14,H-52);ctx.fillStyle='#0006';ctx.fillRect(W-110,H-46,96,6);ctx.fillStyle='#ff7ad9';ctx.fillRect(W-110,H-46,96*cl(b.fever/4.5,0,1),6);ctx.textAlign='center'}
+    ctx.fillStyle='#ffe066';ctx.font='800 22px Rubik,system-ui,sans-serif';ctx.textAlign='right';ctx.fillText('HYPER ×2',W-14,H-52);ctx.fillStyle='#0006';ctx.fillRect(W-110,H-46,96,6);ctx.fillStyle='#ff7ad9';ctx.fillRect(W-110,H-46,96*cl(b.fever/4.5,0,1),6);ctx.textAlign='center'}
   if(S==='flight'){ // budík doletu: kolik dalších kruhů raketa dá bez dalšího zásahu
     const up=rings.filter(g=>!g.st&&g.k!=='red'&&g.y>aimY()).slice(0,3).map(g=>g.y-aimY()),top=H*.3,gh=H*.4,mx=Math.max(up[2]||up[up.length-1]||1,1),f=cl((b.reach||0)/mx,0,1);
     ctx.shadowBlur=0;ctx.fillStyle='#0006';ctx.fillRect(12,top,14,gh);const ok=up.filter(d=>d<=(b.reach||0)).length;
     ctx.fillStyle=ok>=2?'#7cf2a0':ok===1?'#ffd23f':'#ff7043';ctx.fillRect(12,top+gh*(1-f),14,gh*f);
     for(const d of up){const yy=top+gh*(1-d/mx);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(19,yy,6,0,7);ctx.stroke()}
-    ctx.fillStyle='#fff';ctx.font='700 12px "Baloo 2"';ctx.textAlign='left';ctx.fillText('dolet',8,top+gh+16);ctx.textAlign='center';if(combo>1){ctx.textAlign='right';ctx.fillStyle='#ffd23f';ctx.font='800 20px "Baloo 2"';ctx.fillText('Kombo ×'+combo,W-14,H-24)}}
+    ctx.fillStyle='#fff';ctx.font='700 12px Rubik,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText('dolet',8,top+gh+16);ctx.textAlign='center';if(combo>1){ctx.textAlign='right';ctx.fillStyle='#ffd23f';ctx.font='800 20px Rubik,system-ui,sans-serif';ctx.fillText('Kombo ×'+combo,W-14,H-24)}}
   ctx.shadowBlur=0;ctx.textAlign='center';
-  if(S==='aim'){const a=.5+.5*Math.sin(t*5);ctx.globalAlpha=.5+a*.5;ctx.fillStyle='#fff';ctx.beginPath();const ay=by0-70-a*14;ctx.moveTo(W/2,ay-34);ctx.lineTo(W/2-18,ay-8);ctx.lineTo(W/2+18,ay-8);ctx.fill();ctx.fillRect(W/2-6,ay-10,12,24);ctx.globalAlpha=1;ctx.font='800 26px "Baloo 2"';ctx.shadowColor='#0007';ctx.shadowBlur=6;ctx.fillText('Švihni prstem nahoru!',W/2,H*.37);ctx.font='600 15px "Baloo 2"';ctx.fillText(tiltX!=null?'Míří sama. Náklonem sbírej bonusy bokem':'Míří sama, ty jen trefuj ťuknutím',W/2,H*.37+28);ctx.shadowBlur=0}
-  {const d=tutRing();if(d!=null){const now=Math.abs(d)<.55,a=.5+.5*Math.sin(t*12);ctx.font='800 '+(now?34:24)+'px "Baloo 2"';ctx.fillStyle=now?'#ffd23f':'#fff';ctx.shadowColor='#000a';ctx.shadowBlur=8;if(now)ctx.fillText('TEĎ! ŤUKNI!',W/2,H*.3);ctx.shadowBlur=0;
+  if(S==='aim'){const a=.5+.5*Math.sin(t*5);ctx.globalAlpha=.5+a*.5;ctx.fillStyle='#fff';ctx.beginPath();const ay=by0-70-a*14;ctx.moveTo(W/2,ay-34);ctx.lineTo(W/2-18,ay-8);ctx.lineTo(W/2+18,ay-8);ctx.fill();ctx.fillRect(W/2-6,ay-10,12,24);ctx.globalAlpha=1;ctx.font='800 26px Rubik,system-ui,sans-serif';ctx.shadowColor='#0007';ctx.shadowBlur=6;ctx.fillText('Švihni prstem nahoru!',W/2,H*.37);ctx.font='600 15px Rubik,system-ui,sans-serif';ctx.fillText(tiltX!=null?'Míří sama. Náklonem sbírej bonusy bokem':'Míří sama, ty jen trefuj ťuknutím',W/2,H*.37+28);ctx.shadowBlur=0}
+  {const d=tutRing();if(d!=null){const now=Math.abs(d)<.55,a=.5+.5*Math.sin(t*12);ctx.font='800 '+(now?34:24)+'px Rubik,system-ui,sans-serif';ctx.fillStyle=now?'#ffd23f':'#fff';ctx.shadowColor='#000a';ctx.shadowBlur=8;if(now)ctx.fillText('TEĎ! ŤUKNI!',W/2,H*.3);ctx.shadowBlur=0;
     ctx.globalAlpha=now?.6+.4*a:.55;ctx.font=(now?70+a*10:56)+'px sans-serif';ctx.fillText('👆',W/2,H*.93);ctx.globalAlpha=1;if(now){ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.globalAlpha=1-a*.6;ctx.beginPath();ctx.arc(W/2,H*.93-26,34+a*16,0,7);ctx.stroke();ctx.globalAlpha=1}}}
-  if(banner){const a=cl(banner.life,0,1)*cl((2.4-banner.life)*4,0,1);ctx.globalAlpha=a;ctx.font='800 32px "Baloo 2"';ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=10;ctx.fillText(banner.s,W/2,H*.2);ctx.shadowBlur=0;ctx.globalAlpha=1}
-  for(const x of texts){ctx.globalAlpha=cl(x.life*2,0,1);ctx.font=`800 ${x.size}px "Baloo 2"`;ctx.lineWidth=5;ctx.strokeStyle='#0008';ctx.strokeText(x.s,x.x,x.y);ctx.fillStyle=x.c;ctx.fillText(x.s,x.x,x.y)}ctx.globalAlpha=1;
+  if(banner){const a=cl(banner.life,0,1)*cl((2.4-banner.life)*4,0,1);ctx.globalAlpha=a;ctx.font='800 32px Rubik,system-ui,sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=10;ctx.fillText(banner.s,W/2,H*.2);ctx.shadowBlur=0;ctx.globalAlpha=1}
+  for(const x of texts){ctx.globalAlpha=cl(x.life*2,0,1);ctx.font=`800 ${x.size}px Rubik`;ctx.lineWidth=5;ctx.strokeStyle='#0008';ctx.strokeText(x.s,x.x,x.y);ctx.fillStyle=x.c;ctx.fillText(x.s,x.x,x.y)}ctx.globalAlpha=1;
   if(flash>0){ctx.fillStyle=`rgba(255,255,240,${flash*.7})`;ctx.fillRect(0,0,W,H)}
 }
 function draw(){
   ctx.save();if(shake>0)ctx.translate(rnd(-1,1)*shake*10,rnd(-1,1)*shake*10);
   drawBg();
-  if(best>0&&S!=='menu'){const yy=sy(best/M+gnd());if(yy>-30&&yy<H+30){ctx.setLineDash([10,8]);ctx.strokeStyle='#ffe066';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffe066';ctx.font='800 15px "Baloo 2"';ctx.textAlign='right';ctx.fillText('Tvůj rekord',W-12,yy-8);ctx.textAlign='center'}}
+  if(best>0&&S!=='menu'){const yy=sy(best/M+gnd());if(yy>-30&&yy<H+30){ctx.setLineDash([10,8]);ctx.strokeStyle='#ffe066';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffe066';ctx.font='800 15px Rubik,system-ui,sans-serif';ctx.textAlign='right';ctx.fillText('Tvůj rekord',W-12,yy-8);ctx.textAlign='center'}}
   for(const o of objs)drawObj(o,false);for(const g of rings)ringArc(g,false);
   drawVehicle(b.x,by0,veh,false);if(b.bub>0&&S!=='menu'){const s=1+.04*Math.sin(t*5);ctx.globalAlpha=.55;ctx.strokeStyle='#bff1ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,by0-4,56*s,0,7);ctx.stroke();for(let i=1;i<b.bub;i++){ctx.beginPath();ctx.arc(b.x,by0-4,(56+8*i)*s,0,7);ctx.stroke()}ctx.fillStyle='#8fe3ff22';ctx.beginPath();ctx.arc(b.x,by0-4,56*s,0,7);ctx.fill();ell(b.x-22,by0-36,9,5,'#fff');ctx.globalAlpha=1}for(const g of rings)ringArc(g,true);drawParts();for(const o of objs)drawObj(o,true);drawDeco(true);
   ctx.restore();drawHud();
