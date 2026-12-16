@@ -212,11 +212,11 @@ h2{font-size:34px}
   <div class="ov hide" id="set" style="background:#0b1430f2;z-index:8">
     <h2 style="margin:0">Nastavení</h2>
     <div class="setl"><button id="snd" type="button">Zvuk: zap.</button><button id="mus" type="button">Hudba: zap.</button><button id="tlt" type="button">Náklon: vyp.</button></div>
+    <button class="btn alt" id="tutBtn" type="button">❓ Jak hrát</button>
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
-    <button class="btn alt" id="tutBtn" type="button" style="font-size:14px">Znovu ukázat návod (zkušebně)</button>
-    <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
+        <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 73</div>
+    <div style="font-size:12px;opacity:.7">verze 74</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -980,7 +980,7 @@ const tltTxt=()=>swTxt('tlt','Náklon telefonem',tiltOn);tltTxt();
 let tiltAsk=false;
 function tiltEnable(){tiltOn=true;save('tilt','1');tltTxt();try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}
 $('tiltQ').onclick=()=>{tiltAsk=true;tiltEnable();setTimeout(()=>{if(tiltX==null)say('Náklon tady nejde zapnout. V aplikaci bude fungovat.','#fff',20,W/2,H*.5);else say('Náklon zapnutý!','#7cf2a0',28,W/2,H*.5)},1500)};
-$('tutBtn').onclick=()=>{tutN=0;tutS=false;tutT=false;save('tutN',0);save('tutS','0');save('tutT','0');note('Návod se ukáže při příštím letu.')};
+$('tutBtn').onclick=()=>{tutN=0;tutS=false;tutT=false;save('tutN',0);save('tutS','0');save('tutT','0');$('set').classList.add('hide');if(setFrom==='menu')start();else{$(setFrom).classList.remove('hide');$('pNote').textContent='Návod se ukáže při příštím letu.'}}; // Jak hrát: celý návod znovu od začátku
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
 let shopFrom='menu';
