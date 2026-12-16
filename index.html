@@ -213,9 +213,10 @@ h2{font-size:34px}
     <h2 style="margin:0">Nastavení</h2>
     <div class="setl"><button id="snd" type="button">Zvuk: zap.</button><button id="mus" type="button">Hudba: zap.</button><button id="tlt" type="button">Náklon: vyp.</button></div>
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
+    <button class="btn alt" id="tutBtn" type="button" style="font-size:14px">Znovu ukázat návod (zkušebně)</button>
     <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 72</div>
+    <div style="font-size:12px;opacity:.7">verze 73</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -932,8 +933,8 @@ function drawHud(){
     ctx.font='800 15px Rubik,system-ui,sans-serif';ctx.fillStyle='#7cf2a0';ctx.textAlign='left';ctx.fillText('◀ okénko',wx+34,wy+5);ctx.fillStyle='#ffd23f';ctx.fillText('◀ kruh',gx+rr()+10,gyy-rr()*.6);ctx.textAlign='center';
     if(tutF){ctx.font='900 40px Rubik,system-ui,sans-serif';ctx.fillStyle='#ffd23f';ctx.shadowColor='#2d1035';ctx.shadowBlur=10;ctx.fillText('TEĎ! ŤUKNI!',W/2,H*.36);ctx.shadowBlur=0;
       const hs=1-.15*Math.abs(Math.sin(now_*5));ctx.save();ctx.translate(W/2,H*.86);ctx.scale(hs,hs);ctx.font='76px sans-serif';ctx.fillText('👆',0,10);ctx.restore();ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.globalAlpha=1-a*.7;ctx.beginPath();ctx.arc(W/2,H*.86-40,30+a*22,0,7);ctx.stroke();ctx.globalAlpha=1;
-      tutPanel(['Okénko je uprostřed kruhu.','Ťukni kamkoli na obrazovku!'],H*.13)}
-    else tutPanel(tutN===0?['Kruhy tě zrychlí!','Ťukni, až bude okénko','rakety uprostřed kruhu.']:['Ještě jednou:','ťukni, až bude okénko v kruhu.'],H*.13)}}
+      tutPanel(['Okénko je uprostřed kruhu.','Ťukni kamkoli na obrazovku!','(Střed = nejvíc paliva)'],H*.13)}
+    else tutPanel(tutN===0?['Kruhy ti dodají palivo!','Ťukni, až bude okénko v kruhu.','Čím blíž středu, tím víc paliva!']:['Ještě jednou:','ťukni, až bude okénko v kruhu.'],H*.13)}}
   {const d=tutRing();if(d!=null&&tutN>=2){const now=Math.abs(d)<.55,a=.5+.5*Math.sin(t*12);if(!now)tutPanel(['Teď sám!','Ťukni ve správnou chvíli.'],H*.13);ctx.font='800 '+(now?34:24)+'px Rubik,system-ui,sans-serif';ctx.fillStyle=now?'#ffd23f':'#fff';ctx.shadowColor='#000a';ctx.shadowBlur=8;if(now)ctx.fillText('TEĎ! ŤUKNI!',W/2,H*.3);ctx.shadowBlur=0;
     ctx.globalAlpha=now?.6+.4*a:.55;ctx.font=(now?70+a*10:56)+'px sans-serif';ctx.fillText('👆',W/2,H*.93);ctx.globalAlpha=1;if(now){ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.globalAlpha=1-a*.6;ctx.beginPath();ctx.arc(W/2,H*.93-26,34+a*16,0,7);ctx.stroke();ctx.globalAlpha=1}}}
   if(banner){const a=cl(banner.life,0,1)*cl((2.4-banner.life)*4,0,1);ctx.globalAlpha=a;ctx.font='800 32px Rubik,system-ui,sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=10;ctx.fillText(banner.s,W/2,H*.2);ctx.shadowBlur=0;ctx.globalAlpha=1}
@@ -979,6 +980,7 @@ const tltTxt=()=>swTxt('tlt','Náklon telefonem',tiltOn);tltTxt();
 let tiltAsk=false;
 function tiltEnable(){tiltOn=true;save('tilt','1');tltTxt();try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}
 $('tiltQ').onclick=()=>{tiltAsk=true;tiltEnable();setTimeout(()=>{if(tiltX==null)say('Náklon tady nejde zapnout. V aplikaci bude fungovat.','#fff',20,W/2,H*.5);else say('Náklon zapnutý!','#7cf2a0',28,W/2,H*.5)},1500)};
+$('tutBtn').onclick=()=>{tutN=0;tutS=false;tutT=false;save('tutN',0);save('tutS','0');save('tutT','0');note('Návod se ukáže při příštím letu.')};
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
 let shopFrom='menu';
