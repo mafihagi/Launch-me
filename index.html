@@ -52,7 +52,7 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .gear{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid #fff6;background:#0008;font-size:22px;cursor:pointer}
 .btn.big{font-size:32px;min-width:250px;min-height:74px;padding:10px 36px;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-.icons{display:flex;gap:16px;justify-content:center;margin-top:6px}
+.icons{display:flex;gap:10px;justify-content:center;margin-top:6px}
 .ibtn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font:700 15px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;text-shadow:0 1px 3px #000a;cursor:pointer}
 .ibtn .ico{position:relative;width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 5px 0 #9fb3c8;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
 .ibtn:active .ico{transform:translateY(3px);box-shadow:0 2px 0 #9fb3c8}
@@ -106,8 +106,8 @@ h2{font-size:30px;line-height:1.05;margin:0;text-shadow:0 3px 0 #0005}
 .btn.big svg{width:.8em;height:.8em;vertical-align:-.05em;margin-right:.2em;filter:drop-shadow(2px 3px 0 var(--pu))}
 @keyframes pulse{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(-4deg) scale(1.06)}}
 .ib{width:1.25em;height:1.25em;display:inline-block;vertical-align:-.25em}
-.ibtn{font:800 16px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;color:var(--cr);text-shadow:var(--ol);gap:8px}
-.ibtn .ico{width:66px;height:66px;background:linear-gradient(170deg,#fffaf0,#ffe5b8);border:3px solid var(--pu);box-shadow:4px 5px 0 var(--pk),7px 9px 0 var(--tq);overflow:visible}
+.ibtn{font:800 15px Rubik,system-ui,-apple-system,'Noto Sans',sans-serif;color:var(--cr);text-shadow:var(--ol);gap:8px;white-space:nowrap;min-width:70px}
+.ibtn .ico{width:62px;height:62px;background:linear-gradient(170deg,#fffaf0,#ffe5b8);border:3px solid var(--pu);box-shadow:4px 5px 0 var(--pk),7px 9px 0 var(--tq);overflow:visible}
 .ibtn .ico svg{width:40px;height:40px}
 .ibtn:active .ico{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--pk),3px 4px 0 var(--tq)}
 #facePrev{border-radius:50%}
@@ -161,6 +161,7 @@ h2{font-size:34px}
 <symbol id="i-r" viewBox="0 0 24 24"><path d="M9 4 L17 12 L9 20" fill="none" stroke="#2d1035" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 4 L17 12 L9 20" fill="none" stroke="#fff3dc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><g fill="#ffc04d" stroke="#fff3dc" stroke-width="1.5"><rect x="5" y="3.5" width="5" height="17" rx="1.5"/><rect x="14" y="3.5" width="5" height="17" rx="1.5"/></g></symbol>
 <symbol id="i-map" viewBox="0 0 24 24"><g stroke="#2d1035" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="8" fill="url(#gOr)"/><path d="M6.5 9.5c2 1.2 4 .2 5.5 1.6 1.4 1.3.2 3.2 1.8 4.4M14 4.5c.3 1.6 1.8 2.1 3.4 2" fill="none" stroke-width="1.4"/><ellipse cx="12" cy="12.5" rx="11.2" ry="3.4" fill="none" stroke="#1fc4b0" stroke-width="2" transform="rotate(-18 12 12.5)"/></g></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="url(#gOr)" stroke="#2d1035" stroke-width="1.8"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.2v.4" fill="none" stroke="#fff3dc" stroke-width="2.6" stroke-linecap="round"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.2v.4" fill="none" stroke="#2d1035" stroke-width="1" stroke-linecap="round" opacity="0"/><circle cx="12" cy="17.6" r="1.6" fill="#fff3dc" stroke="#2d1035" stroke-width=".8"/></symbol>
 <symbol id="i-trophy" viewBox="0 0 24 24"><g stroke="#2d1035" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3h10v6a5 5 0 0 1-10 0Z" fill="url(#gOr)"/><path d="M7 5H3.5v1.5A3.5 3.5 0 0 0 7.3 10M17 5h3.5v1.5A3.5 3.5 0 0 1 16.7 10" fill="none"/><path d="M10.5 14h3v3.5h2.5v3.5H8v-3.5h2.5Z" fill="#ff3d7f"/></g></symbol>
 </defs></svg>
   <canvas id="c"></canvas>
@@ -172,6 +173,7 @@ h2{font-size:34px}
     <div class="icons">
       <button class="ibtn" id="shopBtn" type="button"><span class="ico"><svg><use href="#i-cart"/></svg></span>Obchod</button>
       <button class="ibtn" id="mapBtn" type="button"><span class="ico"><svg><use href="#i-map"/></svg></span><span id="mapLbl">Světy</span></button>
+      <button class="ibtn" id="tutBtn" type="button"><span class="ico"><svg><use href="#i-help"/></svg></span>Jak hrát</button>
       <button class="ibtn" id="faceBtn" type="button"><span class="ico" id="faceIco"><svg id="camIco"><use href="#i-cam"/></svg><img id="facePrev" class="hide" alt=""></span><span id="faceLbl">Fotka</span></button>
     </div>
     <div class="vrow hide" id="vrow"></div>
@@ -212,11 +214,10 @@ h2{font-size:34px}
   <div class="ov hide" id="set" style="background:#0b1430f2;z-index:8">
     <h2 style="margin:0">Nastavení</h2>
     <div class="setl"><button id="snd" type="button">Zvuk: zap.</button><button id="mus" type="button">Hudba: zap.</button><button id="tlt" type="button">Náklon: vyp.</button></div>
-    <button class="btn alt" id="tutBtn" type="button">❓ Jak hrát</button>
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 74</div>
+    <div style="font-size:12px;opacity:.7">verze 75</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -980,7 +981,7 @@ const tltTxt=()=>swTxt('tlt','Náklon telefonem',tiltOn);tltTxt();
 let tiltAsk=false;
 function tiltEnable(){tiltOn=true;save('tilt','1');tltTxt();try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}
 $('tiltQ').onclick=()=>{tiltAsk=true;tiltEnable();setTimeout(()=>{if(tiltX==null)say('Náklon tady nejde zapnout. V aplikaci bude fungovat.','#fff',20,W/2,H*.5);else say('Náklon zapnutý!','#7cf2a0',28,W/2,H*.5)},1500)};
-$('tutBtn').onclick=()=>{tutN=0;tutS=false;tutT=false;save('tutN',0);save('tutS','0');save('tutT','0');$('set').classList.add('hide');if(setFrom==='menu')start();else{$(setFrom).classList.remove('hide');$('pNote').textContent='Návod se ukáže při příštím letu.'}}; // Jak hrát: celý návod znovu od začátku
+$('tutBtn').onclick=()=>{tutN=0;tutS=false;tutT=false;save('tutN',0);save('tutS','0');save('tutT','0');start()}; // Jak hrát: celý návod znovu od začátku
 $('tlt').onclick=()=>{tiltOn=!tiltOn;save('tilt',tiltOn?'1':'0');if(tiltOn){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}else{lat=null;tiltX=null}tltTxt()};
 const note=m=>{$('note').textContent=m};
 let shopFrom='menu';
