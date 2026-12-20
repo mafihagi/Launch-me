@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 81</div>
+    <div style="font-size:12px;opacity:.7">verze 82</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -260,7 +260,7 @@ const WORLDS=[ // [název, start v metrech, barvy planety pro mapu] – každý 
   ['Země',0,'#5cbf4f','#1e88e5'],['Planeta Zorg',1e6,'#f0a8ff','#5b1f7a'],['Ledová planeta',2.5e6,'#e8fbff','#4fb3e8'],['Sopečná planeta',4.5e6,'#ff8a3d','#7a1f12'],
   ['Houbová džungle',7e6,'#c56cf0','#2e7d32'],['Podvodní svět',1e7,'#4dd0e1','#0d47a1'],['Sladký svět',1.35e7,'#ffb3d1','#d81b60'],['Robotí továrna',1.75e7,'#cfd8dc','#455a64'],
   ['Černá díra',2.2e7,'#ff4fd8','#120024'],['Návrat domů',2.7e7,'#ffd23f','#5cbf4f']];
-const WREADY=3; // kolik světů je hotových
+const WREADY=7; // kolik světů je hotových
 const WY=i=>WORLDS[i][1]/3, YG=WY(1); // výška začátku světa (y; ×M = metry)
 const wOpen=i=>i===0||load('w'+i)==='1'||load('wall')==='1';
 let G0=0; // základna letu (0 = zahrada, jinak začátek odemčeného světa)
@@ -281,7 +281,29 @@ ZONES.push([zW(1,0),'Planeta Zorg'],[zW(1,200000),'Fialové nebe'],[zW(1,600000)
   [zW(2,0),'Ledová planeta'],[zW(2,300000),'Sněžná bouře'],[zW(2,800000),'Polární záře'],[zW(2,1400000),'Ledový prstenec']);
 SKY.push([zW(1,0)-1,'#240a38','#6a2a7a'],[zW(1,0),'#c77be0','#ffd0ec'],[zW(1,200000),'#8a45b8','#e79ad6'],[zW(1,550000),'#40166a','#8f3f95'],[zW(1,850000),'#220a3e','#55246e'],[zW(1,1300000),'#0f1030','#2a2a5c'],
   [zW(2,0)-1,'#0f1030','#2a2a5c'],[zW(2,0),'#8fd3ff','#eafcff'],[zW(2,300000),'#7fa9cf','#d6e9f5'],[zW(2,700000),'#16365c','#2f7f8a'],[zW(2,1000000),'#0a1d3a','#1d4f63'],[zW(2,1500000),'#060d26','#1c2c5a']);
-const musFor=zi=>[5,6,7,10,11,14,15].includes(zi)?'space':'fly';
+/* nové světy 3–6: data místo kódu (obrázky; když nějaký chybí, kreslí se zástupně) */
+const NW={
+ 3:{id:'sop',zn:['Sopečná planeta','Lávové řeky','Popelavé nebe','Na dohled Houbové džungle'],zm:[0,500000,1200000,2000000],
+   sky:[[0,'#ff9d5c','#ffe0b0'],[400000,'#c4472a','#ff9a5a'],[1100000,'#5a1a14','#a8402a'],[1900000,'#1e0a0a','#4a1a1a']],
+   gc:['#ffc27a','#ff5a1f'],tip:'Pozor na ohnivé kameny!',fly:null,stand:'sop_golem',lines:['Horko, co?','Tady se neodpočívá.','Hmmm…'],ob:'sop_kamen',obc:['#ffb74d','#ff5722'],obt:'BUM! Láva!',obC:'#ffab40',
+   gnd:'#3a1a14',amb:'ember',pl:['#ffb36b','#e0461e','#3a0e08','#ff8a3d99']},
+ 4:{id:'hou',zn:['Houbová džungle','Výtrusná mlha','Svítící les','Na dohled Podvodního světa'],zm:[0,600000,1500000,2500000],
+   sky:[[0,'#1f4a5a','#7fd8c0'],[600000,'#18344a','#3f8f8a'],[1500000,'#120f2e','#3a2a6a'],[2400000,'#0a0a1e','#20204a']],
+   gc:['#9ff5e0','#c56cf0'],tip:'Výtrusy píchají!',fly:'hou_mura',flyT:'ŠUM! +5',stand:'hou_duch',lines:['…','Les tě vidí.','Neruš houby.'],ob:'hou_vytrus',obc:['#e0a6ff','#8a3fc0'],obt:'AU! Výtrus!',obC:'#e0a6ff',
+   gnd:'#1e3a2a',amb:'spore',pl:['#bff7e8','#4fb89a','#1d4a3a','#c56cf099']},
+ 5:{id:'pod',zn:['Podvodní svět','Korálový útes','Hlubina','Na dohled Sladkého světa'],zm:[0,700000,1700000,2900000],
+   sky:[[0,'#2fa8c8','#bff4ff'],[800000,'#1a7aa0','#5fd0e0'],[1800000,'#0b3a5e','#1a6a8a'],[2900000,'#041a30','#0c3050']],
+   gc:['#bff4ff','#2f9fd8'],tip:'Medúzy žahají!',fly:'pod_ryba',flyT:'BLUB! +5',stand:'pod_chobotnice',lines:['Blub.','Tady se nedýchá.','Vítej v hlubině.'],ob:'pod_meduza',obc:['#ffc0e8','#7fd3ff'],obt:'AU! Medúza!',obC:'#ffc0e8',
+   gnd:'#d8c79a',amb:'bubble',pl:['#bff4ff','#2f9fd8','#0b3a6e','#bff4ff99']},
+ 6:{id:'sla',zn:['Sladký svět','Cukrová vata','Čokoládové nebe','Lízátkový prstenec'],zm:[0,800000,1900000,3000000],
+   sky:[[0,'#7fb8ff','#ffc8e0'],[900000,'#ff9ccf','#ffe6f2'],[2000000,'#6a3a2a','#c08060'],[3200000,'#2a1030','#6a2a5a']],
+   gc:['#ffd0e6','#ff4f9a'],tip:'Pozor na tvrdé bonbony!',fly:'sla_ptak',flyT:'CINK! +5',stand:'sla_rytir',lines:['Stůj! Kdo jde?','Na sladké se nesahá.','Ve jménu cukru!'],ob:'sla_bonbon',obc:['#ffd0e6','#ff4f9a'],obt:'CINK! Bonbon!',obC:'#ff8ac0',
+   gnd:'#f6b8d0',amb:'sprinkle',pl:['#ffe6f2','#ff8ac0','#a0306a','#ffffff99']}};
+ZONES.push([zW(2,1620000),'Na dohled Sopečné planety']);
+const ZW0=ZONES.length; // index první zóny nových světů
+for(let w=3;w<WREADY;w++){const d=NW[w];d.z0=ZONES.length;d.zn.forEach((n,i)=>ZONES.push([zW(w,d.zm[i]),n]));SKY.push([zW(w,0)-1,...SKY[SKY.length-1].slice(1)]);for(const q of d.sky)SKY.push([zW(w,q[0]),q[1],q[2]])}
+const wLen=w=>(WORLDS[w+1]?WORLDS[w+1][1]:WORLDS[w][1]+4e6)-WORLDS[w][1];
+const musFor=zi=>[5,6,7,10,11,14,15,16].includes(zi)||(zi>=ZW0&&(zi-ZW0)%4>=2)?'space':'fly';
 const zoneAt=y=>{let i=0;while(i<ZONES.length-1&&ZONES[i+1][0]<=y)i++;return i};
 const load=k=>{try{return localStorage.getItem('vzhuru_'+k)}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem('vzhuru_'+k,v)}catch(e){}};
@@ -397,7 +419,7 @@ let tutN=+(load('tutN')||0),finDark=null,ufoDone=0,pend={},paused=false,stnY=0,l
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rnd(.6,2),p:rnd(.02,.08)}));
 function reset(){G0=wsel>0&&wOpen(wsel)?WY(wsel):0;b={x:W/2,y:G0+gnd(),vx:0,wmax:worldAt(G0),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=up.bub;b.rk=0;b.tb=up.turbo;deco=[];decoD=0;stnY=0;ufoDone=0;dblDone=false;bgS=0;b.gaps=0;b.seenR=0;b.seenB=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=G0+950;nextObj=G0+900;zoneI=zoneAt(zOf(G0));banner=null;shake=0;flash=0;combo=0;revived=false;by0=H*.74;fireOn=false}
 reset();
-const stImg=()=>G0>0?IMG[worldAt(G0)===1?'zorg_start':'led_start']:IMG.start;
+const stImg=()=>G0>0?IMG[['','zorg_start','led_start','sop_start','hou_start','pod_start','sla_start'][worldAt(G0)]]:IMG.start;
 const sy=(y,p=1)=>by0-(y-b.y)*Z*p;
 const spr=(k,w,ox=.5,oy=.5)=>{const im=IMG[k];if(!im||!im.ok)return false;const h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,-w*ox,-h*oy,w,h);return true}; // obrázek se středem v (0,0)
 const scrV=v=>420+Math.max(0,v)*.12; // rychlost obrazu (px/s): roste s rychlostí rakety → boost je vidět
@@ -453,13 +475,17 @@ function addObjs(){
       if(Math.random()<.18)objs.push({k:'alien',rock:1,y,x:Math.random()<.5?W*.15:W*.85,said:0});
       if(z>=9&&!b.ufoZ&&Math.random()<.25){b.ufoZ=1;objs.push({k:'ufo',y,x:Math.random()<.5?-80:W+80,st:0,tt:0})}
       if(z>=10&&Math.random()<.28){const n=1,sd=Math.random()<.5?-1:1;for(let i=0;i<n;i++)objs.push({k:'met',ice:2,y:y+i*rnd(120,220)/Z,x:sd<0?-50-i*60:W+50+i*60,vx:-sd*rnd(150,240),r:rnd(16,24),rot:rnd(0,6),vr:rnd(-3,3),hit:0})}}
-    if(z>=12){ // Ledová planeta: tučňáci s raketovým batohem, yetti na kře, ledové střepy
+    if(z>=12&&z<ZW0){ // Ledová planeta: tučňáci s raketovým batohem, yetti na kře, ledové střepy
       if(z<14&&Math.random()<.4){const dir=Math.random()<.5?1:-1,vx=rnd(80,130)*dir,tA=(y-b.y)/Math.max(350,b.vy||800);objs.push({k:'peng',y,x:W/2-vx*tA*.6+rnd(-90,90),vx,hit:0,rot:0,vy:0})}
       if(Math.random()<.12)objs.push({k:'yeti',y,x:Math.random()<.5?W*.16:W*.84,said:0});
       if(z>=13&&Math.random()<.3){const n=1,sd=Math.random()<.5?-1:1;for(let i=0;i<n;i++)objs.push({k:'met',ice:1,y:y+i*rnd(120,220)/Z,x:sd<0?-50-i*60:W+50+i*60,vx:-sd*rnd(150,240),r:rnd(16,24),rot:rnd(0,6),vr:rnd(-3,3),hit:0})}}
     if(z>=5){ // vesmír: meteority, občas vesmírná stanice
       if(z<8&&Math.random()<.32){const n=1,sd=Math.random()<.5?-1:1;for(let i=0;i<n;i++)objs.push({k:'met',y:y+i*rnd(120,220)/Z,x:sd<0?-50-i*60:W+50+i*60,vx:-sd*rnd(150,240),r:rnd(16,26),rot:rnd(0,6),vr:rnd(-3,3),hit:0})}
-      if(y>stnY&&Math.random()<.18){stnY=y+yOf(30000)-yOf(26000);objs.push({k:'stn',y,x:W/2+rnd(-30,30),done:0})}}
+      if(z<12&&y>stnY&&Math.random()<.18){stnY=y+yOf(30000)-yOf(26000);objs.push({k:'stn',y,x:W/2+rnd(-30,30),done:0})}}
+    if(z>=ZW0){const w=wVis(y),d=NW[w],zl=z-d.z0; // nové světy: postavička bokem, postava na ostrůvku, překážky
+      if(d.fly&&zl<3&&Math.random()<.38){const dir=Math.random()<.5?1:-1,vx=rnd(80,130)*dir,tA=(y-b.y)/Math.max(350,b.vy||800);objs.push({k:'nfly',w,y,x:W/2-vx*tA*.6+rnd(-90,90),vx,hit:0,rot:0,vy:0})}
+      if(Math.random()<.12)objs.push({k:'nstand',w,y,x:Math.random()<.5?W*.16:W*.84,said:0});
+      if((zl>=1||!d.fly)&&Math.random()<(d.fly?.3:.38)){const sd=Math.random()<.5?-1:1;objs.push({k:'met',nw:w,y,x:sd<0?-50:W+50,vx:-sd*rnd(150,240),r:rnd(16,24),rot:rnd(0,6),vr:rnd(-3,3)*(d.id==='pod'?.2:1),hit:0})}}
     if(z===6&&!ufoDone&&Math.random()<.5&&(ufoDone=1))objs.push({k:'ufo',y,x:Math.random()<.5?-80:W+80,st:0,tt:0});
     if(z===7&&Math.random()<.5)objs.push({k:'alien',y,x:Math.random()<.5?W*.15:W*.85,said:0});
     nextObj+=rnd(1.1,2)*H/zT(Math.max(b.vy,1500)); // objekty podle velikosti obrazovky
@@ -584,18 +610,18 @@ function updObj(o,dt){
       else{if(b.bub>=3){runCoins+=10;SFX.coin();SFX.bub();say('Bublin máš dost: +10 mincí','#8fe3ff',26)}else{b.bub++;SFX.bub();say(b.bub>1?'Bublina ×'+b.bub+'!':'BUBLINA!','#8fe3ff',30)}for(let i=0;i<10;i++)particle({x:o.x,y:o.y,vx:rnd(-120,120),vy:b.vy*.9+rnd(-120,120),k:'spark',c:'#bff1ff',life:.5,max:.5})}}
     return}
   const dy=(o.y-b.y)*Z,dx=o.x-b.x;
-  if(o.k==='gull'||o.k==='peng'||o.k==='cow'){o.x+=o.vx*dt;if(o.hit){o.rot+=dt*9;o.y+=o.vy*dt}
-    else if(S==='flight'&&Math.abs(dx)<R+20&&Math.abs(dy)<R+16){o.hit=1;o.vy=b.vy*.35;o.vx*=-.6;if(o.k==='peng')SFX.pip();else if(o.k==='cow')SFX.moo();else SFX.kiki();shake=.5;runCoins+=5;say(o.k==='peng'?'KVÁÁÁK! +5':o.k==='cow'?'BÚÚÚ! +5':'KIKIRIKÍÍ! +5','#fff',36);
-      for(let i=0;i<16;i++)particle({x:o.x,y:o.y,vx:rnd(-160,160),vy:b.vy*rnd(.75,1.05),k:'feather',life:2.4,max:2.4,rot:rnd(0,6),vr:rnd(-5,5)})}}
+  if(o.k==='gull'||o.k==='peng'||o.k==='cow'||o.k==='nfly'){o.x+=o.vx*dt;if(o.hit){o.rot+=dt*9;o.y+=o.vy*dt}
+    else if(S==='flight'&&Math.abs(dx)<R+20&&Math.abs(dy)<R+16){o.hit=1;o.vy=b.vy*.35;o.vx*=-.6;if(o.k==='peng')SFX.pip();else if(o.k==='cow')SFX.moo();else SFX.kiki();shake=.5;runCoins+=5;say(o.k==='nfly'?NW[o.w].flyT:o.k==='peng'?'KVÁÁÁK! +5':o.k==='cow'?'BÚÚÚ! +5':'KIKIRIKÍÍ! +5','#fff',36);
+      if(o.k==='nfly'){for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-200,200),vy:b.vy*rnd(.75,1),k:'spark',c:NW[o.w].gc[i%2],life:.6,max:.6})}else for(let i=0;i<16;i++)particle({x:o.x,y:o.y,vx:rnd(-160,160),vy:b.vy*rnd(.75,1.05),k:'feather',life:2.4,max:2.4,rot:rnd(0,6),vr:rnd(-5,5)})}}
   if(o.k==='bolt'&&!o.done&&Math.abs(dy)<160){o.done=1;o.tt=.6;flash=1;SFX.zap();b.zap=1.2;b.vy+=160;say('BZZZT!','#fff59d',36)}
   if(o.k==='bolt')o.tt=Math.max(0,o.tt-dt);
   if(o.k==='jet')o.x+=o.vx*dt;
   if(o.k==='met'){o.x+=o.vx*dt;o.rot+=o.vr*dt;if(!o.hit&&S==='flight'&&!(b.rk>0)&&Math.abs(dx)<o.r+22&&Math.abs(dy)<o.r+26){o.hit=1;o.vx*=-.4;shake=.7;
-      for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-220,220),vy:b.vy*rnd(.7,1),k:'spark',c:o.ice===2?(i%2?'#ffd0f5':'#c07bff'):o.ice?(i%2?'#e8fbff':'#7fd3ff'):(i%2?'#ffb74d':'#8d6e63'),life:.6,max:.6});
-      if(b.bub>0){b.bub--;SFX.pop();say('Bublina tě ochránila!','#8fe3ff',28)}else{const v0=b.vy,nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY())||{y:nextRing}).y;b.vy=Math.max(v0*.85,Math.min(v0,needV((nx-aimY())*1.1)));SFX.boom();shake=.7;say(o.ice===2?'CINK! Krystal!':o.ice?'CINK! Led!':'BUM! Meteorit!',o.ice===2?'#ffb3f5':o.ice?'#bff1ff':'#ffab40',32)}}}
+      for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-220,220),vy:b.vy*rnd(.7,1),k:'spark',c:o.nw?NW[o.nw].obc[i%2]:o.ice===2?(i%2?'#ffd0f5':'#c07bff'):o.ice?(i%2?'#e8fbff':'#7fd3ff'):(i%2?'#ffb74d':'#8d6e63'),life:.6,max:.6});
+      if(b.bub>0){b.bub--;SFX.pop();say('Bublina tě ochránila!','#8fe3ff',28)}else{const v0=b.vy,nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY())||{y:nextRing}).y;b.vy=Math.max(v0*.85,Math.min(v0,needV((nx-aimY())*1.1)));SFX.boom();shake=.7;say(o.nw?NW[o.nw].obt:o.ice===2?'CINK! Krystal!':o.ice?'CINK! Led!':'BUM! Meteorit!',o.nw?NW[o.nw].obC:o.ice===2?'#ffb3f5':o.ice?'#bff1ff':'#ffab40',32)}}}
   if(o.k==='stn'&&!o.done&&S==='flight'&&Math.abs(dy)<70&&Math.abs(dx)<120){o.done=1;const up2=rings.filter(g=>!g.st&&g.k!=='red'&&g.y>aimY()),ny=(up2[1]||up2[0]||{y:nextRing}).y;
       b.vy=Math.min(4500,Math.max(b.vy,needV((ny-aimY())*1.2)));runCoins+=10;b.bt=.6;b.sq=.25;SFX.fuel();say('Natankováno! +10','#7cf2a0',32);for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-160,160),vy:b.vy*rnd(.8,1),k:'spark',c:'#7cf2a0',life:.6,max:.6})}
-  if((o.k==='wb'||o.k==='astro'||o.k==='alien'||o.k==='yeti')&&!o.said&&Math.abs(dy)<120){o.said=1;if(o.k==='alien')SFX.eerie();say(o.k==='wb'?'Čau, bratránku!':o.k==='astro'?'Ahoj mami!':o.k==='yeti'?pick(['Zavři, táhne!','Nemáš rukavice?','Brrr…']):o.rock?pick(['Vítej na Zorgu.','Tvoje raketa… zajímavá.','Pozorují tě…']):'Pozorují tě…',o.k==='alien'?'#9dffb0':'#fff',24,o.x,by0-dy-60)}
+  if((o.k==='wb'||o.k==='astro'||o.k==='alien'||o.k==='yeti'||o.k==='nstand')&&!o.said&&Math.abs(dy)<120){o.said=1;if(o.k==='alien')SFX.eerie();say(o.k==='nstand'?pick(NW[o.w].lines):o.k==='wb'?'Čau, bratránku!':o.k==='astro'?'Ahoj mami!':o.k==='yeti'?pick(['Zavři, táhne!','Nemáš rukavice?','Brrr…']):o.rock?pick(['Vítej na Zorgu.','Tvoje raketa… zajímavá.','Pozorují tě…']):'Pozorují tě…',o.k==='alien'?'#9dffb0':'#fff',24,o.x,by0-dy-60)}
   if(o.k==='sat'){if(!o.hit){o.x+=(b.x-o.x)*dt*.9;if(Math.abs(dx)<R+22&&Math.abs(dy)<R+14){o.hit=1;o.vx=dx>0?260:-260;SFX.pip();shake=.4;runCoins+=5;say('PÍP PÍP?! +5','#9be7ff',32);for(let i=0;i<12;i++)particle({x:o.x,y:o.y,vx:rnd(-200,200),vy:b.vy*rnd(.8,1),k:'spark',c:'#9be7ff',life:.6,max:.6})}}else{o.x+=o.vx*dt;o.rot+=dt*6;o.y+=b.vy*.6*dt}}
   if(o.k==='ufo'){
     if(o.st===0){o.x+=(b.x-o.x)*dt*2;if(dy<420&&dy>0){o.st=1;o.tt=1.6;b.lift=1.2;SFX.ufo();setTimeout(SFX.moo,350);say('ÚNOS! (díky za svezení)','#8cff9e',26)}}
@@ -603,7 +629,7 @@ function updObj(o,dt){
     else{o.x+=600*dt;o.y+=b.vy*dt*.5}
   }
 }
-const WTIP=['','Na Zorgu tě UFO rády svezou!','Pozor, klouže to!'],GC=[0,['#ffb3f5','#c07bff'],['#bff1ff','#d9a6ff']];
+const WTIP=['','Na Zorgu tě UFO rády svezou!','Pozor, klouže to!'],GC=[0,['#ffb3f5','#c07bff'],['#bff1ff','#d9a6ff']];for(let w=3;w<WREADY;w++){WTIP[w]=NW[w].tip;GC[w]=NW[w].gc}
 function gateIn(w){const first=load('w'+w)!=='1';save('w'+w,'1');const bon=first?100:25;runCoins+=bon;flash=1;shake=.8;b.bt=.8;b.sq=.3;SFX.record();setTimeout(SFX.zone,500);
   banner={s:'NOVÝ SVĚT: '+WORLDS[w][0]+'!',life:3.2};say((first?'Záchytný bod odemčen! ':'')+'+'+bon,GC[w][0],first?26:30);setTimeout(()=>{if(S==='flight')say(WTIP[w],'#fff',26)},1600);
   for(let i=0;i<40;i++){const a=Math.random()*6.28;particle({x:W/2+Math.cos(a)*W*.42,y:b.y,vx:Math.cos(a)*rnd(60,260),vy:b.vy*.8+Math.sin(a)*rnd(60,260),k:'spark',c:GC[w][i%2],life:.9,max:.9})}}
@@ -630,7 +656,7 @@ function gameOver(){if(S!=='flight')return;S='over';SFX.over();setMus('off');set
 /* ---------- grafika (obrázky) ---------- */
 const RING={kr:220.7,krz:220.7,krp:220.7}; // poloměr středu obruče v obrázku (px z 512)
 const IMG={},RK={wx:142.9/286,wy:243.4/512,wr:63.6/512,nz:474/512}; // okénko a tryska v obrázku rakety
-for(const[k,f]of[['rk','assets/raketa.png?v=23'],['start','assets/bg_start.jpg?v=23'],['ufo','assets/ufo.png?v=39'],['logo','assets/logo.png?v=36'],['rkb','assets/raketa_telo.png?v=45'],['rkb2','assets/raketa_telo2.png?v=61'],['rkf','assets/raketa_ploutev.png?v=61'],['bmr','assets/blesk_mrak.png?v=45'],['rct','assets/racek_telo.png?v=47'],['rck1','assets/racek_kr1.png?v=47'],['rck2','assets/racek_kr2.png?v=47'],['bbl','assets/blesk_blesk.png?v=45'],['rkw','assets/raketa_okno.png?v=45'],['krava','assets/krava.png?v=39'],['alien','assets/alien.png?v=53'],['vwc','assets/veh_wc.png?v=53'],['vauto','assets/veh_auto.png?v=53'],['vbalon','assets/veh_balon.png?v=53'],['vastro','assets/veh_astro.png?v=53'],['vvana','assets/veh_vana2.png?v=56'],['vvlasy','assets/veh_vana2_vlasy.png?v=56'],['stanice','assets/stanice.png?v=53'],['kometa','assets/kometa.png?v=53'],['meteorit','assets/meteorit.png?v=53'],['satelit','assets/satelit.png?v=39'],['meteo','assets/meteo.png?v=78'],['blesk','assets/blesk.png?v=39'],['bublina','assets/bublina.png?v=52'],['racek','assets/racek.png?v=39'],['racek2','assets/racek2.png?v=39'],['mrak_1','assets/mrak_1.png?v=53'],['mrak_2','assets/mrak_2.png?v=53'],['mrak_3','assets/mrak_3.png?v=53'],['mrak_4','assets/mrak_4.png?v=53'],['planeta_3','assets/planeta_3.png?v=39'],['planeta_4','assets/planeta_4.png?v=39'],['mlhovina_1','assets/mlhovina_1.png?v=39'],['mlhovina_2','assets/mlhovina_2.png?v=39'],['letadlo','assets/letadlo.png?v=41'],['astronaut','assets/astronaut.png?v=41'],['mince','assets/mince.png?v=41'],['planeta_zorg','assets/planeta_zorg.png?v=41'],['planeta_2','assets/planeta_2.png?v=41'],['planeta_1','assets/planeta_1.png?v=41'],['kr','assets/kruh.png?v=29'],['krz','assets/kruh_zlaty.png?v=29'],['krp','assets/kruh_past.png?v=29'],['rkt','assets/raketka.png?v=29'],['turbo','assets/turbo.png?v=79'],['brana','assets/brana.png?v=77'],['led_planeta','assets/led_planeta.png?v=77'],['led_strep','assets/led_strep.png?v=77'],['led_yeti','assets/led_yeti.png?v=77'],['led_tucnak','assets/led_tucnak.png?v=77'],['zorg_krystal','assets/zorg_krystal.png?v=77'],['zorg_start','assets/zorg_start.jpg?v=77'],['led_start','assets/led_start.jpg?v=77']]){const i=new Image();i.onload=()=>{i.ok=1;if(k.startsWith('kr')){try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);const d=q.getImageData(0,0,c.width,c.height),p=d.data;for(let j=0;j<p.length;j+=4){const l=p[j]*.3+p[j+1]*.59+p[j+2]*.11;p[j]=p[j+1]=p[j+2]=l}q.putImageData(d,0,0);i.gray=c}catch(_){}}if(k==='start'||k.endsWith('_start')){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='destination-out';const g=q.createLinearGradient(0,0,0,c.height*.42);g.addColorStop(0,'#000');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,c.width,c.height*.42);i.fade=c}if(k==='rk'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2a1a10';q.fillRect(0,0,c.width,c.height);i.soot=c;try{vrow()}catch(_){}}};i.src=f;IMG[k]=i}
+for(const[k,f]of[['rk','assets/raketa.png?v=23'],['start','assets/bg_start.jpg?v=23'],['ufo','assets/ufo.png?v=39'],['logo','assets/logo.png?v=36'],['rkb','assets/raketa_telo.png?v=45'],['rkb2','assets/raketa_telo2.png?v=61'],['rkf','assets/raketa_ploutev.png?v=61'],['bmr','assets/blesk_mrak.png?v=45'],['rct','assets/racek_telo.png?v=47'],['rck1','assets/racek_kr1.png?v=47'],['rck2','assets/racek_kr2.png?v=47'],['bbl','assets/blesk_blesk.png?v=45'],['rkw','assets/raketa_okno.png?v=45'],['krava','assets/krava.png?v=39'],['alien','assets/alien.png?v=53'],['vwc','assets/veh_wc.png?v=53'],['vauto','assets/veh_auto.png?v=53'],['vbalon','assets/veh_balon.png?v=53'],['vastro','assets/veh_astro.png?v=53'],['vvana','assets/veh_vana2.png?v=56'],['vvlasy','assets/veh_vana2_vlasy.png?v=56'],['stanice','assets/stanice.png?v=53'],['kometa','assets/kometa.png?v=53'],['meteorit','assets/meteorit.png?v=53'],['satelit','assets/satelit.png?v=39'],['meteo','assets/meteo.png?v=78'],['blesk','assets/blesk.png?v=39'],['bublina','assets/bublina.png?v=52'],['racek','assets/racek.png?v=39'],['racek2','assets/racek2.png?v=39'],['mrak_1','assets/mrak_1.png?v=53'],['mrak_2','assets/mrak_2.png?v=53'],['mrak_3','assets/mrak_3.png?v=53'],['mrak_4','assets/mrak_4.png?v=53'],['planeta_3','assets/planeta_3.png?v=39'],['planeta_4','assets/planeta_4.png?v=39'],['mlhovina_1','assets/mlhovina_1.png?v=39'],['mlhovina_2','assets/mlhovina_2.png?v=39'],['letadlo','assets/letadlo.png?v=41'],['astronaut','assets/astronaut.png?v=41'],['mince','assets/mince.png?v=41'],['planeta_zorg','assets/planeta_zorg.png?v=41'],['planeta_2','assets/planeta_2.png?v=41'],['planeta_1','assets/planeta_1.png?v=41'],['kr','assets/kruh.png?v=29'],['krz','assets/kruh_zlaty.png?v=29'],['krp','assets/kruh_past.png?v=29'],['rkt','assets/raketka.png?v=29'],['turbo','assets/turbo.png?v=79'],['sop_planeta','assets/sop_planeta.png?v=82'],['sop_kamen','assets/sop_kamen.png?v=82'],['sop_golem','assets/sop_golem.png?v=82'],['hou_planeta','assets/hou_planeta.png?v=82'],['hou_vytrus','assets/hou_vytrus.png?v=82'],['hou_duch','assets/hou_duch.png?v=82'],['hou_mura','assets/hou_mura.png?v=82'],['hou_start','assets/hou_start.jpg?v=82'],['pod_planeta','assets/pod_planeta.png?v=82'],['pod_meduza','assets/pod_meduza.png?v=82'],['pod_chobotnice','assets/pod_chobotnice.png?v=82'],['pod_ryba','assets/pod_ryba.png?v=82'],['pod_start','assets/pod_start.jpg?v=82'],['sla_rytir','assets/sla_rytir.png?v=82'],['sla_ptak','assets/sla_ptak.png?v=82'],['sla_start','assets/sla_start.jpg?v=82'],['brana','assets/brana.png?v=77'],['led_planeta','assets/led_planeta.png?v=77'],['led_strep','assets/led_strep.png?v=77'],['led_yeti','assets/led_yeti.png?v=77'],['led_tucnak','assets/led_tucnak.png?v=77'],['zorg_krystal','assets/zorg_krystal.png?v=77'],['zorg_start','assets/zorg_start.jpg?v=77'],['led_start','assets/led_start.jpg?v=77']]){const i=new Image();i.onload=()=>{i.ok=1;if(k.startsWith('kr')){try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);const d=q.getImageData(0,0,c.width,c.height),p=d.data;for(let j=0;j<p.length;j+=4){const l=p[j]*.3+p[j+1]*.59+p[j+2]*.11;p[j]=p[j+1]=p[j+2]=l}q.putImageData(d,0,0);i.gray=c}catch(_){}}if(k==='start'||k.endsWith('_start')){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='destination-out';const g=q.createLinearGradient(0,0,0,c.height*.42);g.addColorStop(0,'#000');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=g;q.fillRect(0,0,c.width,c.height*.42);i.fade=c}if(k==='rk'){const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#2a1a10';q.fillRect(0,0,c.width,c.height);i.soot=c;try{vrow()}catch(_){}}};i.src=f;IMG[k]=i}
 const rollC=document.createElement('canvas');
 function flameC(x,y,len,w,c0,c1,c2){if(len<2)return;const f=len*(1+Math.sin(t*40)*.08+Math.random()*.1),g=ctx.createLinearGradient(0,y,0,y+f);g.addColorStop(0,c0);g.addColorStop(.35,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.9,y+f*.5,x,y+f);ctx.quadraticCurveTo(x+w*.9,y+f*.5,x+w,y);ctx.fill()}
 function vTop(k){const v=VS[k];if(v&&IMG[v.im]&&IMG[v.im].ok)return 52-v.h;if(k==='rocket'&&IMG.rk&&IMG.rk.ok)return 52-136;return -BOX[k][1]*1.3}
@@ -676,6 +702,7 @@ function decoStep(dt){const zy=zOf(b.y),v=Math.max(0,b.vy)*Z;for(const d of deco
     const neb=lm<550000?Math.random()<.6:Math.random()<.3,im=IMG[pick(neb?DECO.neb:DECO.sp)];if(im&&im.ok)k={im,front:false,p:neb?.18:rnd(.25,.4),a:neb?.45:1,w:neb?W*rnd(.9,1.3):W*rnd(.2,.42)};decoD=rnd(1,1.7)*H}
   else if(wv===2){if(lm<690000){const im=IMG[pick(DECO.cl)];if(im&&im.ok){const fr=Math.random()<.3,sc=fr?rnd(1.1,1.5):rnd(.45,.95);k={im,front:fr,p:fr?1.25:rnd(.45,.7),a:fr?.5:.9,w:W*.6*sc}}decoD=rnd(.5,1)*H}
     else{const neb=Math.random()<.3,im=IMG[pick(neb?DECO.neb:DECO.sp)];if(im&&im.ok)k={im,front:false,p:neb?.18:rnd(.25,.4),a:neb?.4:1,w:neb?W*rnd(.9,1.3):W*rnd(.2,.42)};decoD=rnd(1.1,1.9)*H}}
+  else if(wv>=3){if(NW[wv].id!=='pod'&&lm>wLen(wv)*.55){const im=IMG[pick(DECO.sp)];if(im&&im.ok)k={im,front:false,p:rnd(.25,.4),a:1,w:W*rnd(.2,.4)}}decoD=rnd(1.4,2.2)*H}
   else if(zy>1200&&zy<26000){const im=IMG[pick(zy>19000?['mrak_4']:DECO.cl)];if(im&&im.ok){const fr=Math.random()<.25,sc=fr?rnd(1.1,1.5):rnd(.45,.95);k={im,front:fr,p:fr?1.25:rnd(.45,.7),a:fr?.45:.95,w:W*.6*sc}}decoD=rnd(.5,1)*H}
   else if(zy>=26000){if(Math.random()<.35){const sd=Math.random()<.5?-1:1;deco.push({comet:1,x:sd<0?-80:W+80,y:rnd(.05,.45)*H,vx:-sd*rnd(240,380),vy:rnd(60,140),p:.15,front:false,h:30,w:30})}
     const neb=Math.random()<.35,im=IMG[pick(neb?DECO.neb:DECO.sp)];if(im&&im.ok)k={im,front:false,p:neb?.18:rnd(.25,.4),a:neb?.5:1,w:neb?W*rnd(.9,1.3):W*rnd(.2,.42)};decoD=rnd(.9,1.6)*H}
@@ -685,10 +712,12 @@ function drawDeco(front){for(const d of deco){if(d.front!==front)continue;if(d.c
 function drawBg(){
   const[top,bot]=sky(zOf(b.y)),g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   const wv=wVis(b.y),zorg=wv===1,ice=wv===2,lm=wl(b.y,wv);
-  const sa=zorg?cl((lm-350000)/250000,0,1):ice?cl((lm-600000)/330000,0,1):cl((zOf(b.y)-17000)/10000,0,1);if(sa>0){ctx.fillStyle='#fff';for(const s of stars){ctx.globalAlpha=sa*(.5+.5*Math.sin(t*2+s.x*40));const yy=((s.y*H+b.y*Z*s.p)%H+H)%H;ctx.fillRect(s.x*W,yy,s.s,s.s)}ctx.globalAlpha=1}
+  const sa=wv>=3?(NW[wv].id==='pod'?0:cl((lm-wLen(wv)*.5)/(wLen(wv)*.2),0,1)):zorg?cl((lm-350000)/250000,0,1):ice?cl((lm-600000)/330000,0,1):cl((zOf(b.y)-17000)/10000,0,1);if(sa>0){ctx.fillStyle='#fff';for(const s of stars){ctx.globalAlpha=sa*(.5+.5*Math.sin(t*2+s.x*40));const yy=((s.y*H+b.y*Z*s.p)%H+H)%H;ctx.fillRect(s.x*W,yy,s.s,s.s)}ctx.globalAlpha=1}
   {const zq=zOf(b.y);if(zq>27000&&zq<46000){const k=(zq-27000);const cy=H*.95+k*.02+H*1.6;ctx.globalAlpha=cl(1-k/18000,0,1);const eg=ctx.createRadialGradient(W*.3,cy-H*1.6,10,W/2,cy,H*1.7);eg.addColorStop(0,'#6fb7ff');eg.addColorStop(.6,'#1e5fb0');eg.addColorStop(1,'#0b2a5e');ctx.fillStyle=eg;ctx.beginPath();ctx.arc(W/2,cy,H*1.7,0,7);ctx.fill();ctx.strokeStyle='#9fd4ff88';ctx.lineWidth=6;ctx.stroke();ctx.globalAlpha=1}}
   if(wv===0)approach(cl((b.y*3-650000)/350000,0,1),'zorg'); // na konci světa se blíží planeta dalšího světa
   if(zorg)approach(cl((lm-1150000)/350000,0,1),'ice');
+  if(wv>=2&&wv+1<WREADY){const L=wLen(wv);approach(cl((lm-(L-380000))/380000,0,1),wv+1)}
+  if(wv>=3)nwAmb(wv,lm);
   if(S==='flight'&&b.vy>900){const n=Math.min(28,(b.vy-900)/80|0),sp=b.vy*Z*2.2+500;ctx.strokeStyle=b.fever>0?'rgba(255,200,90,.5)':'rgba(255,255,255,.28)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<n;i++){const xx=(i*0.618%1)*W,yy=((i*173+t*sp)%(H+300))-150,L=40+b.vy/30;ctx.moveTo(xx,yy);ctx.lineTo(xx,yy+L)}ctx.stroke()}
   if(ice){ // polární záře a sníh
     const au=cl((lm-630000)/230000,0,1)*cl((1930000-lm)/290000,0,1);if(au>0){ctx.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const yb=H*(.18+k*.14)+Math.sin(t*.4+k)*20,c=['#3dffb0','#7affd6','#c07bff'][k];
@@ -698,9 +727,9 @@ function drawBg(){
   if(zorg){const sp=cl((900000-lm)/250000,0,1);if(sp>0){ctx.globalCompositeOperation='lighter';for(const s of stars){ctx.globalAlpha=sp*.55;const yy=((s.y*H-t*30*s.s+b.y*Z*s.p*2)%H+H)%H,xx=((s.x*W+Math.sin(t*.7+s.y*20)*18)%W+W)%W;ell(xx,yy,s.s*1.6,s.s*1.6,s.p>.05?'#ff8ae8':'#7affc8')}ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}} // zářící spory stoupají vzhůru
   drawDeco(false);drawGate();
   const gy=sy(G0);
-  const si=stImg();if(G0>0&&!(si&&si.ok)){if(gy<H+260){if(worldAt(G0)===1)zorgGround(gy);else iceGround(gy)}}else
+  const si=stImg(),gw=worldAt(G0);if(G0>0&&!(si&&si.ok)){if(gy<H+260){if(gw===1)zorgGround(gy);else if(gw===2)iceGround(gy);else nwGround(gy,gw)}}else
   if(si.ok&&gy<H+640){const im=si,sc=W/im.naturalWidth,ih=im.naturalHeight*sc,top=gy-8-1150*sc;
-    ctx.drawImage(im.fade||im,0,top,W,ih);ctx.fillStyle=G0>0?(worldAt(G0)===1?'#6d4f8f':'#cfe6f3'):'#4f7f5c';ctx.fillRect(0,top+ih-1,W,H);
+    ctx.drawImage(im.fade||im,0,top,W,ih);ctx.fillStyle=G0>0?(gw===1?'#6d4f8f':gw===2?'#cfe6f3':NW[gw].gnd):'#4f7f5c';ctx.fillRect(0,top+ih-1,W,H);
     if(IMG.logo&&IMG.logo.ok&&S!=='menu'){if(S==='aim'||logoOff==null)logoOff=gy-H*.205;const lw=Math.min(W*.66,300),lh=lw*IMG.logo.naturalHeight/IMG.logo.naturalWidth,ly=gy-logoOff; // logo visí nad zahradou, odjede dolů se zahradou
       if(ly-lh/2<H){ctx.save();ctx.shadowColor='#0005';ctx.shadowBlur=14;ctx.shadowOffsetY=6;ctx.drawImage(IMG.logo,W/2-lw/2,ly-lh/2,lw,lh);ctx.restore()}}
   }
@@ -719,12 +748,30 @@ function drawBg(){
     ctx.fillStyle='#a0703c';ctx.fillRect(W/2-40,gy-6,80,8);ctx.fillStyle='#7a5228';ctx.fillRect(W/2-34,gy+2,8,14);ctx.fillRect(W/2+26,gy+2,8,14);
   }
 }
+function nwAmb(w,lm){const d=NW[w],L=wLen(w),k=cl(lm/150000,0,1)*cl((L*.75-lm)/(L*.2),.25,1);if(k<=0)return;
+  ctx.save();if(d.amb!=='sprinkle')ctx.globalCompositeOperation='lighter';
+  for(const s of stars){const ph=s.x*40+s.y*17;let xx,yy;
+    if(d.amb==='bubble'||d.amb==='ember'){yy=((s.y*H-t*40*s.s*(d.amb==='ember'?1.6:1)+b.y*Z*s.p*2)%H+H)%H;xx=((s.x*W+Math.sin(t*.9+ph)*16)%W+W)%W}
+    else{yy=((s.y*H+b.y*Z*s.p*2+t*12*s.s)%H+H)%H;xx=((s.x*W+Math.sin(t*.5+ph)*22)%W+W)%W}
+    ctx.globalAlpha=k*(.35+.35*Math.sin(t*2+ph));
+    if(d.amb==='bubble'){ctx.strokeStyle='#e8fbff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(xx,yy,s.s*2.4,0,7);ctx.stroke()}
+    else if(d.amb==='ember')ell(xx,yy,s.s*1.2,s.s*1.2,s.p>.05?'#ffb35a':'#ff5a1f');
+    else if(d.amb==='spore')ell(xx,yy,s.s*1.5,s.s*1.5,s.p>.05?'#9ff5e0':'#e0a6ff');
+    else{ctx.fillStyle=['#ff6fa8','#7fe0ff','#ffe066','#9ff59a'][(s.x*97|0)%4];ctx.save();ctx.translate(xx,yy);ctx.rotate(ph);ctx.fillRect(-s.s*2,-s.s*.6,s.s*4,s.s*1.2);ctx.restore()}}
+  ctx.restore();ctx.globalAlpha=1}
 function approach(k,kind){if(k<=0)return;const w=W*(1.1+k*1.6),cx=W*.62,cy=-W*.55+k*(H*.42+W*.55); // planeta, ke které letíš, roste a sjíždí dolů
+  if(typeof kind==='number'){const d=NW[kind],im=IMG[d.id+'_planeta'];if(im&&im.ok){const h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,cx-w/2,cy-h/2,w,h);return}kind=d.pl}
   if(kind==='zorg'&&IMG.planeta_zorg&&IMG.planeta_zorg.ok){const im=IMG.planeta_zorg,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,cx-w/2,cy-h/2,w,h);return}
   if(kind==='ice'&&IMG.led_planeta&&IMG.led_planeta.ok){const im=IMG.led_planeta,h=w*im.naturalHeight/im.naturalWidth;ctx.drawImage(im,cx-w/2,cy-h/2,w,h);return}
-  const r=w*.36,c=kind==='ice'?['#ffffff','#9fdcff','#2f6fa8','#e8fbff99']:['#ffd0ff','#c070e8','#4a1670','#ffb3f599'],g=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,c[0]);g.addColorStop(.55,c[1]);g.addColorStop(1,c[2]);
+  const r=w*.36,c=Array.isArray(kind)?kind:kind==='ice'?['#ffffff','#9fdcff','#2f6fa8','#e8fbff99']:['#ffd0ff','#c070e8','#4a1670','#ffb3f599'],g=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,c[0]);g.addColorStop(.55,c[1]);g.addColorStop(1,c[2]);
   ctx.save();ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.clip();ctx.strokeStyle=c[0]+'66';ctx.lineWidth=r*.04;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(cx-r,cy-r*.6+i*r*.32);ctx.bezierCurveTo(cx-r*.3,cy-r*.8+i*r*.32,cx+r*.3,cy-r*.3+i*r*.32,cx+r,cy-r*.55+i*r*.32);ctx.stroke()}ctx.restore();
   ctx.strokeStyle=c[3];ctx.lineWidth=r*.07;ctx.beginPath();ctx.ellipse(cx,cy,r*1.55,r*.3,-.32,0,7);ctx.stroke()}
+function nwGround(gy,w){ // zástupný povrch nového světa (když chybí startovní obrázek)
+  const d=NW[w];for(const[p,k,a]of[[.3,.55,58],[.55,.8,44]]){const hy=sy(G0,p)-40;ctx.fillStyle=mix(d.pl[1],d.gnd,k);ctx.beginPath();ctx.moveTo(0,H+400);for(let x=0;x<=W;x+=12)ctx.lineTo(x,hy-a-Math.sin(x/W*5+p*7)*a*.5);ctx.lineTo(W,H+400);ctx.fill()}
+  const gg=ctx.createLinearGradient(0,gy,0,gy+140);gg.addColorStop(0,mix(d.pl[1],d.gnd,.5));gg.addColorStop(1,d.gnd);ctx.fillStyle=gg;ctx.fillRect(0,gy,W,H);
+  if(d.id==='sop'){for(const[x0,w0]of[[W*.18,90],[W*.82,70]]){ctx.fillStyle='#2a120c';ctx.beginPath();ctx.moveTo(x0-w0,gy);ctx.lineTo(x0-w0*.2,gy-w0*1.1);ctx.lineTo(x0+w0*.2,gy-w0*1.1);ctx.lineTo(x0+w0,gy);ctx.fill();ctx.globalAlpha=.6+.3*Math.sin(t*3+x0);ell(x0,gy-w0*1.1,w0*.22,8,'#ff7a2a');ctx.globalAlpha=1}
+    ctx.strokeStyle='#ff6a1a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(W*.05,gy+30);ctx.quadraticCurveTo(W*.3,gy+50,W*.42,gy+90);ctx.moveTo(W*.95,gy+40);ctx.quadraticCurveTo(W*.7,gy+60,W*.6,gy+110);ctx.stroke()}
+  ctx.fillStyle='#a0703c';ctx.fillRect(W/2-40,gy-6,80,8);ctx.fillStyle='#7a5228';ctx.fillRect(W/2-34,gy+2,8,14);ctx.fillRect(W/2+26,gy+2,8,14)}
 function zorgGround(gy){ // povrch Planety Zorg (zástupná grafika, než dorazí obrázky)
   for(const[p,c,a]of[[.3,'#a45ad0',56],[.55,'#7f3aae',42]]){const hy=sy(G0,p)-40;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(0,H+400);for(let x=0;x<=W;x+=12)ctx.lineTo(x,hy-a-Math.sin(x/W*5+p*7)*a*.5);ctx.lineTo(W,H+400);ctx.fill()}
   const gg=ctx.createLinearGradient(0,gy,0,gy+140);gg.addColorStop(0,'#c46ee0');gg.addColorStop(1,'#5b1f7a');ctx.fillStyle=gg;ctx.fillRect(0,gy,W,H);ell(W*.7,gy+30,40,9,'#00000022');ell(W*.25,gy+60,30,7,'#00000022');
@@ -877,6 +924,10 @@ function drawObj(o,front){
   else if(o.k==='jet'){ctx.restore();ctx.strokeStyle='#ffffff88';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-400,y);ctx.lineTo(x-30,y);ctx.stroke();ctx.save();ctx.translate(x,y);if(spr('letadlo',130)){}else{ctx.fillStyle='#cfd8dc';ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(-25,-6);ctx.lineTo(-25,6);ctx.fill();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-14,-16);ctx.lineTo(-18,0);ctx.lineTo(-14,16);ctx.fill()}}
   else if(o.k==='wb'&&spr('meteo',100,.5,.3)){}
   else if(o.k==='wb'){ell(0,-30,30,34,'#f5f5f5');ell(-9,-42,7,10,'#fff');ctx.strokeStyle='#ccc';ctx.beginPath();ctx.moveTo(0,4);ctx.lineTo(0,30);ctx.stroke();ctx.fillStyle='#ff7043';ctx.fillRect(-8,30,16,12);ctx.fillStyle='#333';ell(-9,-32,2.5,2.5,'#333');ell(9,-32,2.5,2.5,'#333')}
+  else if(o.k==='nfly'){const d=Math.sign(o.vx)||1,dd=NW[o.w];ctx.rotate(o.rot+Math.sin(t*3+o.vx)*.08);ctx.scale(d,1);if(dd.id==='hou')ctx.scale(1,1+.06*Math.sin(t*18));spr(dd.fly,dd.id==='pod'?104:96)}
+  else if(o.k==='nstand'){const dd=NW[o.w];ctx.translate(0,Math.sin(t*1.4)*4);if(!spr(dd.stand,dd.id==='pod'?130:122,.5,.6)){ell(0,20,46,12,dd.gnd);ell(0,-10,18,26,dd.pl[1])}}
+  else if(o.k==='met'&&o.nw){const d=Math.sign(o.vx)||1,dd=NW[o.nw],L=60,tg=ctx.createLinearGradient(0,0,-d*L,-L*.35);if(dd.id!=='pod'){tg.addColorStop(0,dd.obc[0]+'cc');tg.addColorStop(1,dd.obc[1]+'00');ctx.fillStyle=tg;ctx.beginPath();ctx.moveTo(0,-o.r*.7);ctx.lineTo(-d*L,-L*.35);ctx.lineTo(0,o.r*.7);ctx.fill()}
+    const r=o.r;if(dd.id==='pod'){ctx.translate(0,Math.sin(t*2+o.x)*6);if(!spr(dd.ob,r*2.6,.5,.4))ell(0,0,r,r*.7,dd.obc[0])}else{ctx.rotate(o.rot);if(!spr(dd.ob,r*3.1)){ctx.fillStyle=dd.obc[0];ctx.strokeStyle=dd.obc[1];ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-r*1.3);ctx.lineTo(r*.6,-r*.2);ctx.lineTo(r*.35,r*1.1);ctx.lineTo(-r*.45,r*.9);ctx.lineTo(-r*.7,-r*.3);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#ffffffcc';ctx.beginPath();ctx.moveTo(0,-r*1.1);ctx.lineTo(r*.25,-r*.2);ctx.lineTo(-r*.2,r*.3);ctx.closePath();ctx.fill()}}}
   else if(o.k==='cow'){const d=Math.sign(o.vx)||1;ctx.rotate(o.rot+Math.sin(t*1.7+o.vx)*.25);ctx.scale(-d,1);if(!spr('krava',70)){ell(0,0,22,13,'#fff');ell(-6,-3,6,5,'#222');ell(8,4,5,4,'#222');ell(20,-6,8,7,'#fff')}
     ctx.globalAlpha=.22;ell(0,-2,44,34,'#bff1ff');ctx.globalAlpha=.8;ctx.strokeStyle='#e8fbff';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,-2,44,34,0,0,7);ctx.stroke();ell(-20,-20,7,4,'#fff');ctx.globalAlpha=1}
   else if(o.k==='peng'&&IMG.led_tucnak&&IMG.led_tucnak.ok){const d=Math.sign(o.vx)||1;ctx.rotate(o.rot+d*.12);ctx.scale(d,1);spr('led_tucnak',96)}
@@ -958,7 +1009,7 @@ function drawHud(){
     else tutPanel(tutN===0?['Kruhy ti dodají palivo!','Ťukni, až bude okénko v kruhu.','Čím blíž středu, tím víc paliva!']:['Ještě jednou:','ťukni, až bude okénko v kruhu.'],H*.13)}}
   {const d=tutRing();if(d!=null&&tutN>=2){const now=Math.abs(d)<.55,a=.5+.5*Math.sin(t*12);if(!now)tutPanel(['Teď sám!','Ťukni ve správnou chvíli.'],H*.13);ctx.font='800 '+(now?34:24)+'px Rubik,system-ui,sans-serif';ctx.fillStyle=now?'#ffd23f':'#fff';ctx.shadowColor='#000a';ctx.shadowBlur=8;if(now)ctx.fillText('TEĎ! ŤUKNI!',W/2,H*.3);ctx.shadowBlur=0;
     ctx.globalAlpha=now?.6+.4*a:.55;ctx.font=(now?70+a*10:56)+'px sans-serif';ctx.fillText('👆',W/2,H*.93);ctx.globalAlpha=1;if(now){ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.globalAlpha=1-a*.6;ctx.beginPath();ctx.arc(W/2,H*.93-26,34+a*16,0,7);ctx.stroke();ctx.globalAlpha=1}}}
-  if(banner){const a=cl(banner.life,0,1)*cl((2.4-banner.life)*4,0,1);ctx.globalAlpha=a;ctx.font='800 32px Rubik,system-ui,sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=10;ctx.fillText(banner.s,W/2,H*.2);ctx.shadowBlur=0;ctx.globalAlpha=1}
+  if(banner){const a=cl(banner.life,0,1)*cl((2.4-banner.life)*4,0,1);ctx.globalAlpha=a;ctx.font='800 32px Rubik,system-ui,sans-serif';const bw=ctx.measureText(banner.s).width;if(bw>W-30)ctx.font='800 '+Math.floor(32*(W-30)/bw)+'px Rubik,system-ui,sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=10;ctx.fillText(banner.s,W/2,H*.2);ctx.shadowBlur=0;ctx.globalAlpha=1}
   for(const x of texts){ctx.globalAlpha=cl(x.life*2,0,1);ctx.font=`800 ${x.size}px Rubik`;ctx.lineWidth=5;ctx.strokeStyle='#0008';ctx.strokeText(x.s,x.x,x.y);ctx.fillStyle=x.c;ctx.fillText(x.s,x.x,x.y)}ctx.globalAlpha=1;
   if(flash>0){ctx.fillStyle=`rgba(255,255,240,${flash*.7})`;ctx.fillRect(0,0,W,H)}
 }
