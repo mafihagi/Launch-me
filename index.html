@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 85</div>
+    <div style="font-size:12px;opacity:.7">verze 86</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -410,7 +410,7 @@ function musSched(){if(!AC||!sound||!music||AC.state!=='running'){musT=0;return}
 const VEH=[['rocket','Raketa',0],['astro','Astronaut',300],['balloon','Balón',600],['car','Auto',1000],['tub','Vana',1600],['wc','Motorkář',2500]]; // cena v mincích
 const BOX={rocket:[30,58],astro:[28,40],balloon:[30,34],car:[40,26],tub:[42,28],wc:[44,40]};
 // sprite vozidla: obrázek, výška, okénko pro fotku [cx,cy,r] (zlomky šířky/výšky), trysky [[x,y],...], náhled
-const VS={astro:{im:'vastro',h:122,win:[.499,.234,.307,'w'],nz:[[.38,.985],[.62,.985]],fl:7,pv:.5},balloon:{im:'vbalon',h:140,win:[.499,.378,.184,'w'],nz:[],pv:.48},car:{im:'vauto',h:126,win:[.499,.496,.113,'w'],nz:[[.121,.87],[.882,.87]],fl:8,pv:.48},tub:{im:'vvana',h:142,nz:[[.064,.79],[.936,.79]],fl:8,pv:.47,hair:['vvlasy',441/512],bub:1},wc:{im:'vwc',h:132,nz:[[.30,.955],[.785,.955]],fl:9,pv:.44,brown:1,face:[.543,.25,.112]}};
+const VS={astro:{im:'vastro',h:122,win:[.499,.234,.307,'w'],ws:1.18,nz:[[.38,.985],[.62,.985]],fl:7,pv:.5},balloon:{im:'vbalon',h:140,win:[.499,.378,.184,'w'],ws:1.45,nz:[],pv:.48},car:{im:'vauto',h:126,win:[.499,.496,.113,'w'],ws:1.75,nz:[[.121,.87],[.882,.87]],fl:8,pv:.48},tub:{im:'vvana',h:142,nz:[[.064,.79],[.936,.79]],fl:8,pv:.47,hair:['vvlasy',441/512],bub:1},wc:{im:'vwc',h:132,nz:[[.30,.955],[.785,.955]],fl:9,pv:.44,brown:1,face:[.543,.25,.112],ws:1.35}};
 let noAds=load('noads')==='1',runsN=0,dblDone=false,veh=load('veh')||'rocket';if(!BOX[veh]||(VEH.find(q=>q[0]===veh)||[0,0,1])[2]>0&&load('own_'+veh)!=='1')veh='rocket';
 const gnd=()=>(BOX[veh][1]+2)/.6;
 const AIM={rocket:-8,astro:-30,balloon:-24,car:0,tub:23,wc:-38}; // kde je okénko vůči středu vozidla (px)
@@ -661,6 +661,9 @@ const rollC=document.createElement('canvas');
 function flameC(x,y,len,w,c0,c1,c2){if(len<2)return;const f=len*(1+Math.sin(t*40)*.08+Math.random()*.1),g=ctx.createLinearGradient(0,y,0,y+f);g.addColorStop(0,c0);g.addColorStop(.35,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*.9,y+f*.5,x,y+f);ctx.quadraticCurveTo(x+w*.9,y+f*.5,x+w,y);ctx.fill()}
 function vTop(k){const v=VS[k];if(v&&IMG[v.im]&&IMG[v.im].ok)return 52-v.h;if(k==='rocket'&&IMG.rk&&IMG.rk.ok)return 52-136;return -BOX[k][1]*1.3}
 function vWid(k){const v=VS[k];if(v&&IMG[v.im]&&IMG[v.im].ok)return v.h*IMG[v.im].naturalWidth/IMG[v.im].naturalHeight;if(k==='rocket'&&IMG.rk&&IMG.rk.ok)return 136*IMG.rk.naturalWidth/IMG.rk.naturalHeight;return BOX[k][0]*2}
+function porthole(cx,cy,r){ // kulaté okénko s fotkou ve stylu rakety
+  const im=IMG.rkw;if(im&&im.ok){const ws=r*2*(191/2)/(63.6*1.04);ctx.drawImage(im,cx-ws/2,cy-ws/2,ws,ws)}else{ctx.lineWidth=r*.22;ctx.strokeStyle='#2d1035';ctx.beginPath();ctx.arc(cx,cy,r*1.08,0,7);ctx.stroke();ctx.lineWidth=r*.14;ctx.strokeStyle='#e8ecef';ctx.stroke()}
+  drawFace(cx,cy,r,true)}
 function vehSprite(x,y,k,pv,pw,fly){const v=VS[k],im=IMG[v.im],h=v.h,w=h*im.naturalWidth/im.naturalHeight,L=x-w/2,T=y+52-h;
   ctx.save();if(!pv){ctx.translate(x,y);ctx.rotate(Math.sin(t*(k==='balloon'?1.6:2.4))*(k==='balloon'?.05:.03));ctx.translate(-x,-y)}
   const blue=!pv&&b.fever>0;
@@ -669,10 +672,11 @@ function vehSprite(x,y,k,pv,pw,fly){const v=VS[k],im=IMG[v.im],h=v.h,w=h*im.natu
   for(const [nx,ny] of v.nz){const fx=L+nx*w,fy=T+ny*h,len=(10+44*pw)*1.15;if(v.brown)flameC(fx,fy,len*1.1,v.fl,'#d9a066','#6b3a17','#3a1f0b00');else if(blue)flame(fx,fy,len,v.fl,1);else flame(fx,fy,len,v.fl)}
   if(v.win){const r=Math.max(v.win[2]*w,0)*1.08,cx=L+v.win[0]*w,cy=T+v.win[1]*h;drawFace(cx,cy,r,true)}
   ctx.drawImage(im,L,T,w,h);
+  if(v.win&&v.ws){const r=v.win[2]*w*1.08*v.ws,cx=L+v.win[0]*w,cy=T+v.win[1]*h;porthole(cx,cy,r)} // větší okénko přes obrázek
   if(v.hair&&IMG[v.hair[0]]&&IMG[v.hair[0]].ok){const hi=IMG[v.hair[0]],sc=h/512,hy=T+v.hair[1]*h,amp=pv?2.5:4+9*pw,n=hi.naturalHeight; // vlající vlasy
     for(let sy=0;sy<n;sy+=2){const d=sy/n,off=Math.sin(t*(pv?4:9)-sy*.13)*amp*Math.pow(d,1.3)+Math.sin(t*2.3)*amp*.3*d;ctx.drawImage(hi,0,sy,hi.naturalWidth,2,L+off,hy+sy*sc*(1+(pv?0:pw*.12)*d),w,2*sc+.6)}}
   if(v.bub){for(let i=0;i<10;i++){const ph=(t*(.45+.7*pw)+i/10)%1,bx=L+w*(.12+.76*((i*37)%10)/10)+Math.sin(t*3+i*2)*6*ph,by=T+h*(.12+.6*((i*53)%7)/7)+ph*(50+110*pw),r=(2.5+(i%3)*2.2)*(1+ph*.6);ctx.globalAlpha=(1-ph)*.9;ctx.fillStyle='rgba(210,245,255,.18)';ctx.beginPath();ctx.arc(bx,by,r,0,7);ctx.fill();ctx.strokeStyle=i%2?'#e3f6ff':'#ffd6f5';ctx.lineWidth=1.1;ctx.stroke();ell(bx-r*.35,by-r*.35,r*.22,r*.22,'#fff')}ctx.globalAlpha=1}
-  if(v.face&&face){const r=v.face[2]*w;drawFace(L+v.face[0]*w,T+v.face[1]*h,r,true);ctx.strokeStyle='#e0a37a';ctx.lineWidth=r*.12;ctx.beginPath();ctx.arc(L+v.face[0]*w,T+v.face[1]*h,r,0,7);ctx.stroke()}ctx.restore()}
+  if(v.face&&face){const r=v.face[2]*w*(v.ws||1);drawFace(L+v.face[0]*w,T+v.face[1]*h,r,true);ctx.strokeStyle='#e0a37a';ctx.lineWidth=r*.12;ctx.beginPath();ctx.arc(L+v.face[0]*w,T+v.face[1]*h,r,0,7);ctx.stroke()}ctx.restore()}
 function rocketSprite(x,y,pv,pw){const im=IMG.rk,h=136,w=h*im.naturalWidth/im.naturalHeight,top=y+52-h*RK.nz;
   flame(x,y+48,(14+52*pw)*1.25,15,!pv&&b.fever>0);
   ctx.save();ctx.translate(x,y);
