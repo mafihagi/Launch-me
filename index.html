@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 80</div>
+    <div style="font-size:12px;opacity:.7">verze 81</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -267,6 +267,7 @@ let G0=0; // základna letu (0 = zahrada, jinak začátek odemčeného světa)
 const wl=(y,i)=>(y-WY(i))*3; // metry od začátku světa i
 const zW=(i,m)=>zOf(WY(i)+m/3);
 const worldAt=y=>{const m=y*3;let i=0;while(i<WORLDS.length-1&&WORLDS[i+1][1]<=m)i++;return i};
+const wpr=()=>{const w=wVis(b.y);return w?Math.max(0,wl(b.y,w))/2e6:0}; // jak daleko jsi v aktuálním světě (1 = 2 mil. m)
 const wVis=y=>Math.min(worldAt(y),WREADY-1); // podle kterého světa se kreslí (za posledním hotovým pokračuje ten poslední)
 const wShort=i=>WORLDS[i][0].startsWith('Planeta ')?WORLDS[i][0].slice(8):WORLDS[i][0].split(' ')[0];
 // obtížnost podle světa: Země a Zorg beze změny, každý další svět začíná o kousek těžší a během své délky přitvrdí zhruba jako Zorg
@@ -421,7 +422,7 @@ function addRings(){
     const XL=Math.max(W*.36,110),mk=(y,ox,k)=>(ox=cl(ox,XL,W-XL),{y,ox,x:ox,amp:k==='red'?0:amp,ph:rnd(0,6.28),w:rnd(1.3,2.1),k,st:0,q:0,t:0});
     const g=mk(nextRing,ox,!first&&zy>1500&&Math.random()<.07?'gold':'n');g.first=first;rings.push(g);
     if(prev&&!first)addPick(prev,g);
-    const v=Math.max(b.vy,700);let gap=Math.max(.8*H/zT(Math.max(v,1500)),Math.min(1.3*H/zT(Math.max(v,1500)),distIn(v,b.y,1.3)));
+    const v=Math.max(b.vy,700);let gap=Math.max(.8*H/zT(Math.max(v,1500)),Math.min(1.3*H/zT(Math.max(v,1500)),distIn(v,b.y,1.3)));gap=Math.min(gap,reachDist(3700,nextRing)/1.35); // Perfektní (max. rychlost 4500) musí vždy stačit
     if(!first&&zy>13000&&Math.random()<.2){const d2=Math.max(.5*H/zT(Math.max(v,1500)),distIn(v,b.y,.4));rings.push(mk(nextRing+d2,cl(ox+rnd(-.12,.12)*W,W*.2,W*.8),'n'));nextRing+=d2} // dvojitý kruh
     if(!first&&zy>6500&&Math.random()<.22)rings.push(mk(nextRing+gap*.5,cl(ox+rnd(-.12,.12)*W,W*.2,W*.8),'red')); // past
     nextRing+=gap;
@@ -495,11 +496,11 @@ function commit(j){
   if(d<=1){const q=d<ptz()?3:d<.6?2:1,gold=r.k==='gold';r.st=1;r.q=q;if(tutN<3){tutN++;save('tutN',tutN);if(tutN===3)setTimeout(()=>say('Skvěle! Teď už to umíš.','#7cf2a0',28),700)}
     combo=q===3?combo+1:q===2?combo:0;
     if(q===3&&combo>=5&&combo%5===0&&b.fever<=0){b.fever=4.5;SFX.hyper();banner={s:'HYPER ×2!',life:2.4}}
-    let bonus=[0,150,300,480][q]*(1+Math.min(combo,8)*.08)*(gold?2.5:1)*(b.fever>0?2:1)*(1+.12*up.boost)*(1+.3*worldAt(b.y));
+    let bonus=[0,150,300,480][q]*(1+Math.min(combo,8)*.08)*(gold?2.5:1)*(b.fever>0?2:1)*(1+.12*up.boost)*(1+.15*wVis(b.y))*(1-Math.min(.35,wpr()*.2));
     let nv=Math.max(b.vy,0);const zy=b.y/ZS;
     const nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>r.y)||{y:nextRing}).y,need=needV((nx-aimY())*1.15);
     // jistota doletu: Perfektní vždy, Super dole ano a výš čím dál méně, Ujde to jen částečně
-    nv=Math.max(nv,need*(q===3?1.12:q===2?cl(1.1-zy/80000,.95,1.05):cl(.85-zy/100000,.62,.85)));
+    const wv=wVis(b.y),wp=wpr();nv=Math.max(nv,need*(q===3?1.12:q===2?(wv?cl(1.08-wp*.16,.84,1.08)-cl((d-ptz())/(.6-ptz()),0,1)*.24:cl(1.1-zy/80000,.75,1.05)):(wv?cl(.8-wp*.15,.55,.8):cl(.85-zy/100000,.55,.85))));
     b.vy=Math.min(4500,nv+bonus);
     const c=[0,1,2,3][q]*(gold?4:1);runCoins+=c;
     if(q===3){Z*=.9;parts.push({k:'wave',x:b.x,y:b.y,vx:0,vy:b.vy,life:.5,max:.5,rot:0,vr:0})}
