@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 79</div>
+    <div style="font-size:12px;opacity:.7">verze 80</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -495,11 +495,11 @@ function commit(j){
   if(d<=1){const q=d<ptz()?3:d<.6?2:1,gold=r.k==='gold';r.st=1;r.q=q;if(tutN<3){tutN++;save('tutN',tutN);if(tutN===3)setTimeout(()=>say('Skvěle! Teď už to umíš.','#7cf2a0',28),700)}
     combo=q===3?combo+1:q===2?combo:0;
     if(q===3&&combo>=5&&combo%5===0&&b.fever<=0){b.fever=4.5;SFX.hyper();banner={s:'HYPER ×2!',life:2.4}}
-    let bonus=[0,150,300,480][q]*(1+Math.min(combo,8)*.08)*(gold?2.5:1)*(b.fever>0?2:1)*(1+.12*up.boost);
+    let bonus=[0,150,300,480][q]*(1+Math.min(combo,8)*.08)*(gold?2.5:1)*(b.fever>0?2:1)*(1+.12*up.boost)*(1+.3*worldAt(b.y));
     let nv=Math.max(b.vy,0);const zy=b.y/ZS;
     const nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>r.y)||{y:nextRing}).y,need=needV((nx-aimY())*1.15);
     // jistota doletu: Perfektní vždy, Super dole ano a výš čím dál méně, Ujde to jen částečně
-    nv=Math.max(nv,need*(q===3?1:q===2?cl(1.1-zy/80000,.75,1.05):cl(.85-zy/100000,.55,.85)));
+    nv=Math.max(nv,need*(q===3?1.12:q===2?cl(1.1-zy/80000,.95,1.05):cl(.85-zy/100000,.62,.85)));
     b.vy=Math.min(4500,nv+bonus);
     const c=[0,1,2,3][q]*(gold?4:1);runCoins+=c;
     if(q===3){Z*=.9;parts.push({k:'wave',x:b.x,y:b.y,vx:0,vy:b.vy,life:.5,max:.5,rot:0,vr:0})}
@@ -591,7 +591,7 @@ function updObj(o,dt){
   if(o.k==='jet')o.x+=o.vx*dt;
   if(o.k==='met'){o.x+=o.vx*dt;o.rot+=o.vr*dt;if(!o.hit&&S==='flight'&&!(b.rk>0)&&Math.abs(dx)<o.r+22&&Math.abs(dy)<o.r+26){o.hit=1;o.vx*=-.4;shake=.7;
       for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-220,220),vy:b.vy*rnd(.7,1),k:'spark',c:o.ice===2?(i%2?'#ffd0f5':'#c07bff'):o.ice?(i%2?'#e8fbff':'#7fd3ff'):(i%2?'#ffb74d':'#8d6e63'),life:.6,max:.6});
-      if(b.bub>0){b.bub--;SFX.pop();say('Bublina tě ochránila!','#8fe3ff',28)}else{b.vy*=.8;SFX.boom();shake=.7;say(o.ice===2?'CINK! Krystal!':o.ice?'CINK! Led!':'BUM! Meteorit!',o.ice===2?'#ffb3f5':o.ice?'#bff1ff':'#ffab40',32)}}}
+      if(b.bub>0){b.bub--;SFX.pop();say('Bublina tě ochránila!','#8fe3ff',28)}else{const v0=b.vy,nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>aimY())||{y:nextRing}).y;b.vy=Math.max(v0*.85,Math.min(v0,needV((nx-aimY())*1.1)));SFX.boom();shake=.7;say(o.ice===2?'CINK! Krystal!':o.ice?'CINK! Led!':'BUM! Meteorit!',o.ice===2?'#ffb3f5':o.ice?'#bff1ff':'#ffab40',32)}}}
   if(o.k==='stn'&&!o.done&&S==='flight'&&Math.abs(dy)<70&&Math.abs(dx)<120){o.done=1;const up2=rings.filter(g=>!g.st&&g.k!=='red'&&g.y>aimY()),ny=(up2[1]||up2[0]||{y:nextRing}).y;
       b.vy=Math.min(4500,Math.max(b.vy,needV((ny-aimY())*1.2)));runCoins+=10;b.bt=.6;b.sq=.25;SFX.fuel();say('Natankováno! +10','#7cf2a0',32);for(let i=0;i<14;i++)particle({x:o.x,y:o.y,vx:rnd(-160,160),vy:b.vy*rnd(.8,1),k:'spark',c:'#7cf2a0',life:.6,max:.6})}
   if((o.k==='wb'||o.k==='astro'||o.k==='alien'||o.k==='yeti')&&!o.said&&Math.abs(dy)<120){o.said=1;if(o.k==='alien')SFX.eerie();say(o.k==='wb'?'Čau, bratránku!':o.k==='astro'?'Ahoj mami!':o.k==='yeti'?pick(['Zavři, táhne!','Nemáš rukavice?','Brrr…']):o.rock?pick(['Vítej na Zorgu.','Tvoje raketa… zajímavá.','Pozorují tě…']):'Pozorují tě…',o.k==='alien'?'#9dffb0':'#fff',24,o.x,by0-dy-60)}
