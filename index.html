@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 95</div>
+    <div style="font-size:12px;opacity:.7">verze 96</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -319,6 +319,7 @@ const musFor=zi=>[5,6,7,10,11,14,15,16].includes(zi)||(zi>=ZW0&&(zi-ZW0)%4>=2)?'
 const zoneAt=y=>{let i=0;while(i<ZONES.length-1&&ZONES[i+1][0]<=y)i++;return i};
 const load=k=>{try{return localStorage.getItem('vzhuru_'+k)}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem('vzhuru_'+k,v)}catch(e){}};
+{const bm=+(load('best')||0);for(let i=1;i<WREADY;i++)if(bm>=WORLDS[i][1])save('w'+i,'1')} // světy, kam už rekord dosáhl, se odemknou (i když tehdy ještě nebyly hotové)
 let wsel=+(load('wsel')||0);if(wsel>=WREADY||!wOpen(wsel))wsel=0;
 const UPG=[ // obchod: [klíč, ikona, název, popis, ceny úrovní]
   ['odpal','🚀','Silnější odpal','Ze země vyletíš rychleji',[40,100,220,400,700]],
