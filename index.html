@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 92</div>
+    <div style="font-size:12px;opacity:.7">verze 93</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -468,7 +468,7 @@ function addPick(a,g){ // bonusy mezi kruhy: s náklonem bokem trasy, bez náklo
   b.gaps=(b.gaps||0)+1;
   const side=tiltX!=null,r=Math.random();let k=side?(r<.28?'coin':r<.40?'rkt':r<.50?'bub':r<.57?'turbo':''):(r<.15?'coin':r<.21?'rkt':r<.27?'bub':r<.32?'turbo':'');
   if(!b.seenR&&b.gaps>=3)k='rkt';else if(!b.seenB&&b.gaps>=6&&k!=='rkt')k='bub'; // první rachejtle a bublina přijdou vždy brzy
-  if((k==='rkt'&&b.seenR||k==='turbo')&&(a.y-b.lastPw)*M<40000+.04*a.y*M)k=Math.random()<.5?'coin':''; // rachejtle a baterky nejdřív po určité vzdálenosti od minulé (s výškou delší), ať se nedají řetězit
+  if((k==='rkt'&&b.seenR||k==='turbo')&&(a.y-b.lastPw)*M<Math.min(350000,40000+.04*a.y*M))k=Math.random()<.5?'coin':''; // rachejtle a baterky nejdřív po určité vzdálenosti od minulé (s výškou delší), ať se nedají řetězit
   if(k==='rkt'||k==='turbo')b.lastPw=a.y;
   if(k==='rkt')b.seenR=1;if(k==='bub')b.seenB=1;if(!k)return;
   let off=0;if(side){const sg=Math.random()<.5?-1:1;off=sg*rnd(.22,.3)*W;const PL=Math.max(W*.2,64);if(g.ox+off<PL||g.ox+off>W-PL)off=-off;off=cl(g.ox+off,PL,W-PL)-g.ox}
