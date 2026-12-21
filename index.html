@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 91</div>
+    <div style="font-size:12px;opacity:.7">verze 92</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -526,7 +526,7 @@ function launch(v){if(vLocked(veh)){say('Nejdřív ho odemkni za mince','#ffd23f
 let frameT=performance.now();
 function judge(ts){ // snímek polohy v okamžiku dotyku (mezi snímky) minus zpoždění displeje
   const since=cl(((ts||performance.now())-frameT)/1000,0,.05),yT=aimY()+(tutF?0:b.vy*SPD*(since-LAT)),w=win(),R0=rr(),hx=tiltX!=null?HX:0; // bez náklonu se strana nehodnotí
-  let r=null,bd=1e9,ey=0;for(const g of rings){if(g.st)continue;const dy=(yT-g.y)/w,dx=(b.x-g.x)/R0,d=Math.hypot(dy,dx*hx);if(Math.abs(dy)<2.2&&d<bd){bd=d;r=g;ey=dy}}
+  let r=null,bd=1e9,ey=0;for(const g of rings){if(g.st)continue;const dy=(yT-g.y)/w,dx=Math.max(0,Math.abs(b.x-g.x)/R0-.5),d=Math.hypot(dy,dx*hx);if(Math.abs(dy)<2.2&&d<bd){bd=d;r=g;ey=dy}}
   return{r,d:bd,early:ey<0}}
 function tap(ts){if(S==='flight'&&b.up&&!(b.rk>0))commit(judge(ts))}
 function commit(j){
@@ -1004,7 +1004,7 @@ function drawHud(){
   if(b.fever>0&&S==='flight'){const a=.18+.08*Math.sin(t*12),vg=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);vg.addColorStop(0,'rgba(255,120,220,0)');vg.addColorStop(1,`rgba(255,160,60,${a*2})`);ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe066';ctx.font='800 22px Rubik,system-ui,sans-serif';ctx.textAlign='right';ctx.fillText('HYPER ×2',W-14,H-52);ctx.fillStyle='#0006';ctx.fillRect(W-110,H-46,96,6);ctx.fillStyle='#ff7ad9';ctx.fillRect(W-110,H-46,96*cl(b.fever/4.5,0,1),6);ctx.textAlign='center'}
   if(S==='flight'){ // budík doletu: kolik dalších kruhů raketa dá bez dalšího zásahu
-    const up=rings.filter(g=>!g.st&&g.k!=='red'&&g.y>aimY()).slice(0,3).map(g=>g.y-aimY()),top=H*.3,gh=H*.4,mx=Math.max(up[2]||up[up.length-1]||1,1),f=cl((b.reach||0)/mx,0,1);
+    const up=rings.filter(g=>g.k!=='red'&&g.y>aimY()).slice(0,3).map(g=>g.y-aimY()),top=H*.3,gh=H*.4,mx=Math.max(up[2]||up[up.length-1]||1,1),f=cl((b.reach||0)/mx,0,1);
     ctx.shadowBlur=0;ctx.fillStyle='#0006';ctx.fillRect(12,top,14,gh);const ok=up.filter(d=>d<=(b.reach||0)).length;
     ctx.fillStyle=ok>=2?'#7cf2a0':ok===1?'#ffd23f':'#ff7043';ctx.fillRect(12,top+gh*(1-f),14,gh*f);
     for(const d of up){const yy=top+gh*(1-d/mx);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(19,yy,6,0,7);ctx.stroke()}
