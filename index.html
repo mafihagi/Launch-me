@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 94</div>
+    <div style="font-size:12px;opacity:.7">verze 95</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -429,7 +429,7 @@ const AIM={rocket:-8,astro:-30,balloon:-24,car:0,tub:23,wc:-38}; // kde je okén
 const aimY=()=>b.y-(52+(AIM[veh]-52)*VSC)/Z;
 let tutN=+(load('tutN')||0),finDark=null,ufoDone=0,pend={},paused=false,stnY=0,logoOff=null,deco=[],decoD=0,bgS=0,S='menu',b,rings,objs,parts,texts,nextRing,nextObj,zoneI,banner,shake,flash,combo,revived,revA=0,revK=0,t=0,by0,face=null,best=+(load('best')||0),fireOn=false,dogBark=0,coins=+(load('coins')||0),runCoins=0,runSaved=0,recordSaid=false,ctrlX=180,tiltX=null;
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rnd(.6,2),p:rnd(.02,.08)}));
-function reset(){G0=wsel>0&&wOpen(wsel)?WY(wsel):0;b={x:W/2,y:G0+gnd(),vx:0,wmax:worldAt(G0),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=up.bub;b.rk=0;b.tb=up.turbo;b.lastPw=-1e9;b.lastTb=-1e9;deco=[];decoD=0;stnY=0;ufoDone=0;dblDone=false;bgS=0;b.gaps=0;b.seenR=0;b.seenB=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=G0+950;nextObj=G0+900;zoneI=zoneAt(zOf(G0));banner=null;shake=0;flash=0;combo=0;revived=false;revA=0;revK=0;by0=H*.74;fireOn=false}
+function reset(){G0=wsel>0&&wOpen(wsel)?WY(wsel):0;b={x:W/2,y:G0+gnd(),vx:0,wmax:worldAt(G0),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=up.bub;b.rk=0;b.tb=up.turbo;b.lastPw=-1e9;b.safe=0;b.lastTb=-1e9;deco=[];decoD=0;stnY=0;ufoDone=0;dblDone=false;bgS=0;b.gaps=0;b.seenR=0;b.seenB=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=G0+950;nextObj=G0+900;zoneI=zoneAt(zOf(G0));banner=null;shake=0;flash=0;combo=0;revived=false;revA=0;revK=0;by0=H*.74;fireOn=false}
 reset();
 const stImg=()=>G0>0?IMG[['','zorg_start','led_start','sop_start','hou_start','pod_start','sla_start','rob_start','cer_start','dom_cil'][worldAt(G0)]]:IMG.start;
 const sy=(y,p=1)=>by0-(y-b.y)*Z*p;
@@ -540,8 +540,8 @@ function commit(j){
     let nv=Math.max(b.vy,0);const zy=b.y/ZS;
     const nx=(rings.find(g=>!g.st&&g.k!=='red'&&g.y>r.y)||{y:nextRing}).y,need=needV((nx-aimY())*1.15);
     // jistota doletu: Perfektní vždy, Super dole ano a výš čím dál méně, Ujde to jen částečně
-    const wv=wVis(b.y),wp=wpr();nv=Math.max(nv,need*(q===3?1.12:q===2?(wv?cl(1.08-wp*.16,.84,1.08)-cl((d-ptz())/(.6-ptz()),0,1)*.24:cl(1.1-zy/80000,.75,1.05)):(wv?cl(.8-wp*.15,.55,.8):cl(.85-zy/100000,.55,.85))));
-    b.vy=Math.min(4500,nv+bonus);
+    const wv=wVis(b.y),wp=wpr();nv=Math.max(nv,need*(q===3||b.safe>0?1.12:q===2?(wv?cl(1.08-wp*.16,.84,1.08)-cl((d-ptz())/(.6-ptz()),0,1)*.24:cl(1.1-zy/80000,.75,1.05)):(wv?cl(.8-wp*.15,.55,.8):cl(.85-zy/100000,.55,.85))));
+    b.vy=Math.min(4500,nv+bonus);if(b.safe>0)b.safe--; // po druhé šanci: 3 zásahy s jistotou doletu
     const c=[0,1,2,3][q]*(gold?4:1);runCoins+=c;
     if(q===3){Z*=.9;parts.push({k:'wave',x:b.x,y:b.y,vx:0,vy:b.vy,life:.5,max:.5,rot:0,vr:0})}
     b.sq=.08+q*.05;b.bt=.25+q*.2;SFX.ring(q,combo);if(gold)SFX.coin();
@@ -1062,7 +1062,7 @@ $('pMenu').onclick=()=>{vFix();if(runCoins>runSaved){coins+=runCoins-runSaved;ru
 $('toMenu').onclick=()=>{$('over').classList.add('hide');afterRun(()=>{reset();S='menu';setMus('menu');showBest();$('menu').classList.remove('hide')})};
 function doRevive(){revived=true;S='flight';setMus(musFor(zoneI));b.y=Math.max(b.y,G0+gnd()+1);for(const g of rings)if(!g.st&&g.y<b.y+300)g.st=2;
   addRings();const up2=rings.filter(g=>!g.st&&g.k!=='red'&&g.y>aimY()),ny=(up2[1]||up2[0]||{y:nextRing}).y; // plná nádrž: dolet aspoň na dva další kruhy
-  b.vy=Math.min(4500,Math.max(2600,needV((ny-aimY())*1.25)));Z=zT(b.vy);b.sq=.25;b.bt=.6;shake=.3;SFX.launch();say('Plná nádrž!','#ffd23f',34)}
+  b.vy=Math.min(4500,Math.max(2600,needV((ny-aimY())*1.25)));Z=zT(b.vy);b.sq=.25;b.bt=.6;shake=.3;SFX.launch();b.safe=3;say('Plná nádrž!','#ffd23f',34);setTimeout(()=>{if(S==='flight')say('Další 3 kruhy: stačí trefit','#7cf2a0',24)},900)}
 function showAd(kind,cb){if(noAds){cb();return}$('adT').textContent=kind==='rew'?'Reklama s odměnou':'Reklama';$('adP').textContent=kind==='rew'?'V aplikaci tu poběží video reklama (Google AdMob). Po zhlédnutí dostaneš odměnu.':'V aplikaci tu občas mezi lety poběží reklama. Vypneš ji v menu tlačítkem Odstranit reklamy.';let n=3;$('ad').classList.remove('hide');$('adN').textContent=n;const iv=setInterval(()=>{n--;$('adN').textContent=n;if(n<=0){clearInterval(iv);$('ad').classList.add('hide');cb()}},1000)}
 $('revive').onclick=()=>{if(revA)return;$('over').classList.add('hide');showAd('rew',()=>{revA=1;doRevive()})};
 $('dbl').onclick=()=>{if(dblDone)return;const add=runCoins;$('over').classList.add('hide');showAd('rew',()=>{dblDone=true;coins+=add;save('coins',coins);SFX.buy();$('ovC').innerHTML='+'+(add*2)+CI+' (celkem '+coins+CI+')';$('dbl').classList.add('hide');$('over').classList.remove('hide');showBest()})};
