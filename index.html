@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 98</div>
+    <div style="font-size:12px;opacity:.7">verze 99</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -1011,7 +1011,7 @@ function drawParts(){for(const p of parts){const y=sy(p.y),a=cl(p.life/p.max,0,1
 function drawHud(){
   ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#0007';ctx.shadowBlur=6;
   if(S!=='menu'){ctx.font='800 40px Rubik,system-ui,sans-serif';ctx.fillText(Math.max(0,Math.floor((b.y-gnd())*M)).toLocaleString('cs-CZ')+' m',W/2,56);ctx.font='600 14px Rubik,system-ui,sans-serif';ctx.fillText('Rekord '+best.toLocaleString('cs-CZ')+' m',W/2,76)}
-  if(S!=='menu'){ctx.textAlign='left';if(IMG.mince&&IMG.mince.ok)ctx.drawImage(IMG.mince,13,17,22,22);else{ell(24,28,9,9,'#ffd23f');ell(24,28,5,5,'#e0a800')}ctx.fillStyle='#fff';ctx.font='800 20px Rubik,system-ui,sans-serif';ctx.fillText(String(runCoins),38,35);for(let i=0;i<b.bub;i++){ctx.globalAlpha=.85;ell(24+i*22,56,8,8,'#8fe3ff');ell(21+i*22,53,3,2,'#fff');ctx.globalAlpha=1}ctx.textAlign='center'}
+  if(S!=='menu'){ctx.textAlign='left';if(IMG.mince&&IMG.mince.ok)ctx.drawImage(IMG.mince,13,17,22,22);else{ell(24,28,9,9,'#ffd23f');ell(24,28,5,5,'#e0a800')}ctx.fillStyle='#fff';ctx.font='800 20px Rubik,system-ui,sans-serif';ctx.fillText(String(S==='aim'?coins:runCoins),38,35);for(let i=0;i<b.bub;i++){ctx.globalAlpha=.85;ell(24+i*22,56,8,8,'#8fe3ff');ell(21+i*22,53,3,2,'#fff');ctx.globalAlpha=1}ctx.textAlign='center'}
   if(b.fever>0&&S==='flight'){const a=.18+.08*Math.sin(t*12),vg=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);vg.addColorStop(0,'rgba(255,120,220,0)');vg.addColorStop(1,`rgba(255,160,60,${a*2})`);ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
     ctx.fillStyle='#ffe066';ctx.font='800 22px Rubik,system-ui,sans-serif';ctx.textAlign='right';ctx.fillText('HYPER ×2',W-14,H-52);ctx.fillStyle='#0006';ctx.fillRect(W-110,H-46,96,6);ctx.fillStyle='#ff7ad9';ctx.fillRect(W-110,H-46,96*cl(b.fever/4.5,0,1),6);ctx.textAlign='center'}
   if(S==='flight'){ // budík doletu: kolik dalších kruhů raketa dá bez dalšího zásahu
