@@ -223,7 +223,7 @@ h2{font-size:34px}
     <button class="btn alt" id="premBtn" type="button">Odstranit reklamy (zkušebně)</button>
         <button class="btn alt" id="wallBtn" type="button" style="font-size:14px">Odemknout všechny světy (zkušebně)</button>
     <button class="btn" id="setClose" type="button">Hotovo</button>
-    <div style="font-size:12px;opacity:.7">verze 97</div>
+    <div style="font-size:12px;opacity:.7">verze 98</div>
     <span class="pill" style="max-width:300px">Prototyp · míření náklonem funguje až v aplikaci</span>
   </div>
   <div class="ov hide" id="fed">
@@ -428,7 +428,7 @@ let noAds=load('noads')==='1',runsN=0,dblDone=false,veh=load('veh')||'rocket';if
 const gnd=()=>(BOX[veh][1]+2)/.6;
 const AIM={rocket:-8,astro:-30,balloon:-24,car:0,tub:23,wc:-38}; // kde je okénko vůči středu vozidla (px)
 const aimY=()=>b.y-(52+(AIM[veh]-52)*VSC)/Z;
-let tutN=+(load('tutN')||0),finDark=null,ufoDone=0,pend={},paused=false,stnY=0,logoOff=null,deco=[],decoD=0,bgS=0,S='menu',b,rings,objs,parts,texts,nextRing,nextObj,zoneI,banner,shake,flash,combo,revived,revA=0,revK=0,t=0,by0,face=null,best=+(load('best')||0),fireOn=false,dogBark=0,coins=+(load('coins')||0),runCoins=0,runSaved=0,recordSaid=false,ctrlX=180,tiltX=null;
+let pwr=null,tutN=+(load('tutN')||0),finDark=null,ufoDone=0,pend={},paused=false,stnY=0,logoOff=null,deco=[],decoD=0,bgS=0,S='menu',b,rings,objs,parts,texts,nextRing,nextObj,zoneI,banner,shake,flash,combo,revived,revA=0,revK=0,t=0,by0,face=null,best=+(load('best')||0),fireOn=false,dogBark=0,coins=+(load('coins')||0),runCoins=0,runSaved=0,recordSaid=false,ctrlX=180,tiltX=null;
 const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rnd(.6,2),p:rnd(.02,.08)}));
 function reset(){G0=wsel>0&&wOpen(wsel)?WY(wsel):0;b={x:W/2,y:G0+gnd(),vx:0,wmax:worldAt(G0),vy:0,up:false,soot:0,zap:0,sq:0,lift:0,bt:0,roll:0};b.fever=0;b.bub=up.bub;b.rk=0;b.tb=up.turbo;b.lastPw=-1e9;b.safe=0;b.lastTb=-1e9;deco=[];decoD=0;stnY=0;ufoDone=0;dblDone=false;bgS=0;b.gaps=0;b.seenR=0;b.seenB=0;runCoins=0;runSaved=0;recordSaid=false;ctrlX=W/2;rings=[];objs=[];parts=[];texts=[];nextRing=G0+950;nextObj=G0+900;zoneI=zoneAt(zOf(G0));banner=null;shake=0;flash=0;combo=0;revived=false;revA=0;revK=0;by0=H*.74;fireOn=false}
 reset();
@@ -523,7 +523,7 @@ function tutPick(){if(tutT||S!=='flight'||tiltX==null||b.rk>0)return null;return
 function tutRing(){if(tutN>=3||S!=='flight'||!b.up||b.rk>0)return null;const g=rings.find(g=>!g.st&&g.k!=='red');if(!g)return null;const d=(g.y-aimY())/win();return d<2.2&&d>-1.2?d:null}
 function tutSlow(){tutF=false;if(tutPick())return .25;const d=tutRing();if(d==null)return 1;if(tutN<2&&d>-.12&&d<.28){tutF=true;return 0}return tutN<2?(d<1.4?.22:.4):(d<1.2?.35:.6)}
 function launch(v){if(vLocked(veh)){say('Nejdřív ho odemkni za mince','#ffd23f',26);return}const v0=cl(v*1000,1700,3400),vy=v0*(1+.06*up.odpal);b.vy=vy;Z=zT(vy);if(lat!=null){lat0=lat;latSet=true}else latSet=false;nextRing=firstRingY();rings=[];b.up=true;b.sq=.25;S='flight';if(!tutS){tutS=true;save('tutS','1')}SFX.launch();if(veh==='wc')SFX.fart();if(G0>0){banner={s:WORLDS[wsel][0],life:2.2};setTimeout(()=>{if(S==='flight')say(WTIP[wsel],'#fff',26)},1200)}
-  say('Síla '+Math.round((v0-1700)/17)+' %','#ffd23f',34);for(let i=0;i<14;i++)particle({x:b.x+rnd(-30,30),y:b.y,vx:rnd(-120,120),vy:rnd(-50,150),k:'dust',life:.8,max:.8})}
+  {const p=Math.round((v0-1700)/17),mx=p>=100;pwr={p,life:1.9,mx};if(mx){shake=1.3;flash=.7;b.sq=.4;try{navigator.vibrate&&navigator.vibrate([70,40,110])}catch(_){}setTimeout(()=>SFX.record(),120)}}for(let i=0;i<14;i++)particle({x:b.x+rnd(-30,30),y:b.y,vx:rnd(-120,120),vy:rnd(-50,150),k:'dust',life:.8,max:.8})}
 let frameT=performance.now();
 function judge(ts){ // snímek polohy v okamžiku dotyku (mezi snímky) minus zpoždění displeje
   const since=cl(((ts||performance.now())-frameT)/1000,0,.05),yT=aimY()+(tutF?0:b.vy*SPD*(since-LAT)),w=win(),R0=rr(),hx=tiltX!=null?HX:0; // bez náklonu se strana nehodnotí
@@ -611,7 +611,7 @@ function update(dt){
   for(const p of parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;if(p.k==='feather'){p.vx*=.97;p.vy-=(b.vy*.9+60)*dt*.9}}
   parts=parts.filter(p=>p.life>0);
   for(const x of texts){x.life-=dt;x.y-=40*dt}texts=texts.filter(x=>x.life>0);
-  if(banner&&(banner.life-=dt)<=0)banner=null;
+  if(banner&&(banner.life-=dt)<=0)banner=null;if(pwr&&(pwr.life-=dt)<=0)pwr=null;
 }
 function updObj(o,dt){
   if(o.g){o.x=cl(o.g.x+o.off,36,W-36);if(o.got){o.got+=dt;return}
@@ -650,6 +650,16 @@ function gateIn(w){const first=load('w'+w)!=='1';save('w'+w,'1');const bon=first
   banner={s:'NOVÝ SVĚT: '+WORLDS[w][0]+'!',life:3.2};say((first?'Záchytný bod odemčen! ':'')+'+'+bon,GC[w][0],first?26:30);setTimeout(()=>{if(S==='flight')say(WTIP[w],'#fff',26)},1600);
   for(let i=0;i<40;i++){const a=Math.random()*6.28;particle({x:W/2+Math.cos(a)*W*.42,y:b.y,vx:Math.cos(a)*rnd(60,260),vy:b.vy*.8+Math.sin(a)*rnd(60,260),k:'spark',c:GC[w][i%2],life:.9,max:.9})}}
 function drawTrophy(){const y=sy(TROPHY);if(y<-200||y>H+200)return;const im=IMG.dom_pohar,k=1+.05*Math.sin(t*3);ctx.save();ctx.translate(W/2,y);ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(0,0,10,0,0,150);g.addColorStop(0,'rgba(255,220,90,.55)');g.addColorStop(1,'rgba(255,200,60,0)');ctx.fillStyle=g;ctx.fillRect(-150,-150,300,300);ctx.globalCompositeOperation='source-over';ctx.scale(k,k);if(im&&im.ok){const h=150,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,-w/2,-h/2,w,h)}else{ctx.font='120px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🏆',0,0)}ctx.restore()}
+function drawPwr(){const P=pwr,el=1.9-P.life,a=cl(P.life/.5,0,1)*cl(el*6,0,1),f=cl(el/.45,0,1),v=P.p/100*(1-Math.pow(1-f,3)),bw=Math.min(W*.72,320),bh=22,x=W/2-bw/2,y=H*.47;
+  ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.shadowColor='#000a';ctx.shadowBlur=10;
+  ctx.fillStyle='#fff';ctx.font='800 18px Rubik,system-ui,sans-serif';ctx.fillText('SÍLA ODPALU',W/2,y-52);
+  const pul=P.mx&&f>=1?1+.08*Math.sin(el*18):1;ctx.save();ctx.translate(W/2,y-14);ctx.scale(pul,pul);ctx.font='900 '+(P.mx?44:40)+'px Rubik,system-ui,sans-serif';ctx.fillStyle=P.mx&&f>=1?'#ffd23f':'#fff';ctx.fillText(P.mx&&f>=1?'MAXIMUM!':Math.round(v*100)+' %',0,0);ctx.restore();
+  ctx.shadowBlur=0;const rr2=(xx,yy,w,h)=>{ctx.beginPath();if(ctx.roundRect)ctx.roundRect(xx,yy,w,h,h/2);else ctx.rect(xx,yy,w,h)};
+  ctx.fillStyle='#0008';rr2(x-3,y-3,bw+6,bh+6);ctx.fill();
+  const g=ctx.createLinearGradient(x,0,x+bw,0);g.addColorStop(0,'#7cf2a0');g.addColorStop(.55,'#ffd23f');g.addColorStop(.85,'#ff8a3d');g.addColorStop(1,'#ff3d6e');ctx.fillStyle=g;if(v>0){rr2(x,y,Math.max(bh,bw*v),bh);ctx.fill()}
+  ctx.strokeStyle='#fff8';ctx.lineWidth=2;for(const k of[.25,.5,.75]){ctx.beginPath();ctx.moveTo(x+bw*k,y+3);ctx.lineTo(x+bw*k,y+bh-3);ctx.stroke()}
+  if(P.mx&&f>=1){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(.35+.25*Math.sin(el*18));ctx.fillStyle='#ffd23f';rr2(x-6,y-6,bw+12,bh+12);ctx.fill()}
+  ctx.restore()}
 function drawGate(){for(let w=1;w<WREADY;w++){const Y=WY(w),y=sy(Y);if(y<-H*.6||y>H+H*.6)continue;const R0=W*.46,ry=R0*.32,c=GC[w],done=b.y>Y;
   ctx.save();ctx.translate(W/2,y);const gl=ctx.createRadialGradient(0,0,R0*.2,0,0,R0*1.3);gl.addColorStop(0,c[0]+'8c');gl.addColorStop(.7,c[1]+'40');gl.addColorStop(1,c[1]+'00');ctx.fillStyle=gl;ctx.beginPath();ctx.ellipse(0,0,R0*1.3,ry*1.9,0,0,7);ctx.fill();
   if(IMG.brana&&IMG.brana.ok){const im=IMG.brana,bw=R0*2.15,bh=bw*im.naturalHeight/im.naturalWidth*.62;ctx.save();ctx.scale(1+Math.sin(t*2)*.015,1);ctx.drawImage(im,-bw/2,-bh/2,bw,bh);ctx.restore()}else{
@@ -1035,6 +1045,7 @@ function drawHud(){
     else tutPanel(tutN===0?['Kruhy ti dodají palivo!','Ťukni, až bude okénko v kruhu.','Čím blíž středu, tím víc paliva!']:['Ještě jednou:','ťukni, až bude okénko v kruhu.'],H*.13)}}
   {const d=tutRing();if(d!=null&&tutN>=2){const now=Math.abs(d)<.55,a=.5+.5*Math.sin(t*12);if(!now)tutPanel(['Teď sám!','Ťukni ve správnou chvíli.'],H*.13);ctx.font='800 '+(now?34:24)+'px Rubik,system-ui,sans-serif';ctx.fillStyle=now?'#ffd23f':'#fff';ctx.shadowColor='#000a';ctx.shadowBlur=8;if(now)ctx.fillText('TEĎ! ŤUKNI!',W/2,H*.3);ctx.shadowBlur=0;
     ctx.globalAlpha=now?.6+.4*a:.55;ctx.font=(now?70+a*10:56)+'px sans-serif';ctx.fillText('👆',W/2,H*.93);ctx.globalAlpha=1;if(now){ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.globalAlpha=1-a*.6;ctx.beginPath();ctx.arc(W/2,H*.93-26,34+a*16,0,7);ctx.stroke();ctx.globalAlpha=1}}}
+  if(pwr)drawPwr();
   if(banner){const a=cl(banner.life,0,1)*cl((2.4-banner.life)*4,0,1);ctx.globalAlpha=a;ctx.font='800 32px Rubik,system-ui,sans-serif';const bw=ctx.measureText(banner.s).width;if(bw>W-30)ctx.font='800 '+Math.floor(32*(W-30)/bw)+'px Rubik,system-ui,sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='#000a';ctx.shadowBlur=10;ctx.fillText(banner.s,W/2,H*.2);ctx.shadowBlur=0;ctx.globalAlpha=1}
   for(const x of texts){ctx.globalAlpha=cl(x.life*2,0,1);ctx.font=`800 ${x.size}px Rubik`;ctx.lineWidth=5;ctx.strokeStyle='#0008';ctx.strokeText(x.s,x.x,x.y);ctx.fillStyle=x.c;ctx.fillText(x.s,x.x,x.y)}ctx.globalAlpha=1;
   if(flash>0){ctx.fillStyle=`rgba(255,255,240,${flash*.7})`;ctx.fillRect(0,0,W,H)}
